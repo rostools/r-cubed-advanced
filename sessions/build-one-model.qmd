@@ -92,9 +92,8 @@ Also highlight that we want to break things down to build functions that work
 for one model and one metabolite, so that later we can apply it to all of them.
 :::
 
-As we covered in @sec-stats-modeling, our research questions for this workshop
-are simple but also allow us to showcase different coding approaches and
-challenges. They are:
+Our research questions for this workshop are simple but also allows us to
+showcase different coding approaches and challenges. They are:
 
 1. What is the estimated relationship of each metabolite with type 1 diabetes
    (T1D) compared to the controls?

@@ -40,8 +40,7 @@ be an approximate guide and overview.
   | 12:20   | [End of session survey]({{< meta surveys.feedback >}})                                            |
   | 12:30   | Lunch                                                                                             |
   | 13:15   | [Networking and social activity](/appendix/social.qmd#social-day-two)                             |
-  | 13:30   | [What are statistical models?](/sessions/stats-modeling.qmd)                                      |
-  | 14:15   | [Design your analysis: Build up one model first](/sessions/build-one-model.qmd)                   |
+  | 13:30   | [Design your analysis: Build up one model first](/sessions/build-one-model.qmd)                   |
   | 15:00   | Coffee break and snacks                                                                           |
   | 15:15   | [Continue previous session](/sessions/build-one-model.qmd)                                        |
   | 16:15   | [End of session survey]({{< meta surveys.feedback >}})                                            |

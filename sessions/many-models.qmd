@@ -132,10 +132,10 @@ just_cholesterol <- lipidomics |>
 ```
 
 As much as possible, we want to work with `list()`s when dealing with multiple
-items such as with our models. Recall from the @sec-stats-modeling session that
-we can treat the model formulas as objects too, that we can modify and work
-with. So let's start with making a list of the two models: `class ~ value` and
-`class ~ value + gender + age`.
+items such as with our models. Recall that everything in R is an object, which
+means we can treat the model formulas as objects too, that we can modify and
+work with. So let's start with making a list of the two models: `class ~ value`
+and `class ~ value + gender + age`.
 
 ```{r}
 #| label: list-models

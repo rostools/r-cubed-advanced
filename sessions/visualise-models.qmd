@@ -41,10 +41,9 @@ what results are for which metabolite and model. But the other columns you may
 not be familiar with:
 
 - `term`: This column contains all the predictor variables found within the
-  model you used, including the intercept (if you recall from
-  @sec-stats-modeling that it is part of the regression formula). So the number
-  of `term` rows should be *at least* as many rows as there are predictor
-  variables in the model. For example, if your model is
+  model you used, including the intercept (which is the value of $y$ when $x$ is
+  zero). So the number of `term` rows should be *at least* as many rows as there
+  are predictor variables in the model. For example, if your model is
   $class = value + age + gender$, there will be a row in `term` with `value`,
   `age`, and `gender`. You notice that there is no row for `class`. That's
   because `class` is the outcome variable, not a predictor variable. The values
