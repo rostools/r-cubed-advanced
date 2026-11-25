@@ -1,6 +1,14 @@
 # Uncomment if needing more details
 # verbose = "info"
 require_https = true
-exclude = ["github\\.com", "pre-commit\\.ci", "zenodo\\.org", "doi\\.org"]
+exclude = [
+  # Often needs to be authenticated.
+  "github\\.com",
+  "pre-commit\\.ci",
+  "zenodo\\.org",
+  "doi\\.org",
+  # Stops crawlers
+  "r-universe\\.dev",
+]
 extensions = ["md", "qmd"]
 exclude_path = ["_badges.qmd", "CHANGELOG.md"]
