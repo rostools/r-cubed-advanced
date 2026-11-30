@@ -1,9 +1,7 @@
 name: Release
 
-on:
-  push:
-    branches:
-      - main
+# Only manually trigger a release.
+on: workflow_dispatch
 
 # Limit token permissions for security
 permissions: read-all
