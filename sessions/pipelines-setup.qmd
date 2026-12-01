@@ -64,29 +64,28 @@ the analysis project progresses.
 :::
 
 A pipeline can be any process where the steps between a start and an end point
-are very clear, explicit, and concrete. These highly distinct steps could be
-extremely manual (needing a human present) or completely automated by a robot or
-computer. For example, in car factories, the pipeline from the input raw
-materials to the final vehicle is extremely well defined and implemented.
+are clearly and explicitly defined. These distinct steps could be fully manual
+(needing a human present) or automated by a robot or computer, or be a mix of
+manual and automated. For example, in car factories, the pipeline from the input
+raw materials to the final vehicle is very well defined and implemented, with a
+mix of automated and manual steps along the pipeline.
 
 In research, especially around data collection and analysis, you may often hear
-or read about "pipelines". Looking closer, they often aren't very clearly
-defined or very explicit. Rather than precise pipelines, they are usually
-general workflows.
+or read about "pipelines". Unfortunately, when more closely examined, they often
+are vague or poorly described. Instead, they are usually better described as
+general workflows rather than precise pipelines. This disconnect in the correct
+use of terms comes largely from lack of awareness or expertise in the area, in
+particular when it comes to descriptions of computational pipelines. There are
+many systemic reasons for this lack of awareness and expertise, which have
+already been (briefly) mentioned in the syllabus and introduction session.
 
 In computational environments, a pipeline is a set of data processing steps
 connected in a series with a specific order; the output of one step is the input
-to the next. There should be minimal to no human intervention from raw input to
-finished product when the pipeline has been built. The entire process should be
-*automated* and *reproducible*.
-
-Likely the reason that the word "pipeline" is used so casually in academic
-papers is because researchers on average don't have the technical expertise and
-knowledge necessary to even identify what a computational pipeline is, let alone
-create one. There are many systemic reasons for this. The biggest reason is that
-the incentive structures in academic greatly value publishing papers and getting
-grants. These computational technical skills rarely produce papers or get
-funding on their own, which leads to them being undervalued and undersupported.
+to the next. The pipeline is also written in a programming language that
+provides explicit instructions in the computer. For computational pipelines,
+there should realistically be no human intervention from raw input to finished
+product when the pipeline has been built. The entire process should be
+computationally *reproducible*.
 
 Before we get to what an actual data analysis pipeline looks like in practice,
 we have to separate two things: *exploratory data analysis* and *data analysis
@@ -94,22 +93,22 @@ for the final paper*. In exploratory data analysis, there will likely be a lot
 of manual, interactive steps involved that may or may not need to be explicitly
 stated and included in the analysis plan and pipeline.
 
-But for the final paper and the included results, you generally have some basic
-first ideas of what you'll need or want for the paper. And when working on
-projects, it's good practice to follow the principle "start at the end and work
+But for the final paper with the results, you generally have some basic first
+ideas of what you'll need or want for the paper. And when working on projects,
+it's good practice to follow the principle "start at the end and work
 backwards." This means to think about and design what your final product will be
 and what it (generally) will contain. In research products like papers, you
 usually have several tables and figures in the paper. Those are "sub-products"
-of the main "product". So let's list a few "sub-products" (we'll just call
+of the main "product". So let's list a few "sub-products" (that we'll just call
 "products") that you almost always have in a research paper:
 
 1. A table of some basic descriptive statistics of the study population, such as
    mean, standard deviation, or counts of basic discrete data (like treatment
    group). Usually this is a "table 1" in the paper.
-2. One or more figures showing some basic distributions of the main variables of
-   interest, such boxplots or scatterplots of the outcomes with the predictors.
-   Like with the table above, this is usually "figure 1" or a similarly early
-   figure in the paper.
+2. One or more figures showing some basic distributions or charts of the main
+   variables of interest, such boxplots or scatterplots of the outcomes with the
+   predictors. Like with the table above, this is usually "figure 1" or a
+   similar early figure in the paper.
 3. Lastly, the paper with the above table and figure included.
 
 Let's break this down visually in @fig-pipeline-schematic:
@@ -119,20 +118,19 @@ Let's break this down visually in @fig-pipeline-schematic:
 %%| fig-cap: The flow of data into specific "targets" (items or products) as the
 %%|   initial steps in a data analysis pipeline. The "?" are actions (functions)
 %%|   that need to happen but that we haven't yet defined.
-%%| echo: false
 
 graph TB
-    data[Data<br>in a file] -->|?| tab_desc[Item 1:<br>Descriptive<br>statistics<br>table]
-    tab_desc -->|insert| paper[Item 3:<br>Paper]
-    data -->|?| plot_distrib[Item 2:<br>Basic<br>visualization]
+    data[Data<br>in a file] -->|?| tab_desc[Product 1:<br>Descriptive<br>statistics<br>table]
+    tab_desc -->|insert| paper[Product 3:<br>Paper]
+    data -->|?| plot_distrib[Product 2:<br>Basic<br>visualization]
     plot_distrib -->|insert| paper
 ```
 
-Here, there are three distinct items ("products") that you (might) want to
-create from your data. Each "flow" from data to the desired product has specific
-actions that need to happen. Now that you've seen how it is conceptually drawn
-out, there are some initial tasks you can work towards in your pipeline. In this
-session, we will setup up the pipeline so that we can eventually build up the
+Here, there are three distinct "products" that you (might) want to create from
+your data. Each "flow" from data to the desired product has specific actions
+that need to happen. Now that you've seen how it is conceptually drawn out, you
+have some initial tasks to work towards in your pipeline. In this session, we
+will setup up and design the pipeline so that we can eventually build up the
 actions piece-by-piece to go from data to final product.
 
 {{< text_snippet sticky_up >}}
@@ -202,7 +200,7 @@ start by opening it on your computer.
 ## Click this to see the file contents
 
 ```{r}
-#| label: print-targets-file
+#| label: admin-print-targets-file
 #| echo: false
 #| code-fold: true
 
@@ -333,35 +331,85 @@ the targets and their connections, which we will cover later in this session.
 
 {{< text_snippet sticky_up >}}
 
-## Building up our first target
+## Designing pipelines backwards
 
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
 
-Walkthrough this section, especially the diagram of the pipeline. Emphasise that
-it helps to sketch and design this out first, before actually writing any code.
+Visually walk through this section, showing the products we want, highlighting
+the diagram and why we make these diagrams, and emphasizing the
+function-oriented workflow. Part of a function-oriented workflow is making these
+diagrams that explicitly show the steps (the functions) that transform one
+object to another.
 :::
 
 Now that we've conceptually read through how `{targets}` works, let's take a big
-step back and first graphically design our own pipeline. So we want to create
-the three items we mentioned before: a descriptive statistics table, a
-distribution plot of some of our variables of interest, and the final paper with
-these items included. We also have our data in a CSV file. So there are at least
-five targets we need to create in our pipeline. Let's draw it out:
+step back and first graphically design our own pipeline. As we covered in
+@fig-pipeline-schematic, we had three "products" that we wanted to create.
+
+1. A table of basic descriptive statistics, which we'll call
+   `table_descriptive_stats`.
+2. A plot of our variables of interest, which we'll call `plot_counts`.
+3. A report (Quarto document). We'll call it `report`.
+
+Using the principle of "start at the end" and work backwards, we'll start with
+`report`. Let's add a box for our product in a diagram (you can also sketch this
+out very effectively with pen and paper too).
 
 ```{mermaid}
-%%| label: fig-our-pipeline-design
-%%| fig-cap: The design and flow of how we want our data analysis pipeline to
-%%|   look like, with the distinct targets we want to create.
-%%| echo: false
+%%| label: fig-backward-report
+%%| fig-cap: The final product as a single box to start our pipeline design.
+%%| fig-alt: Only one box with our "report" product.
 
-graph TB
+graph BT
+    report
+```
+
+Next, we have our two other products, the table and the figure. Both of them
+will be inserted into the `report`. So let's add them and connect them to
+`report` with an arrow. We'll use `?` to indicate that we don't yet know how
+these products will get into the `report`.
+
+```{mermaid}
+%%| label: fig-backward-tab-plot
+%%| fig-cap: Add the table and plot products connected to the report in the
+%%|   pipeline design.
+%%| fig-alt: Two new boxes are added for the table and the plots, with arrows
+%%|   connecting to report.
+
+graph BT
+    table_descriptive_stats -->|"?"| report
+    plot_counts -->|"?"| report
+```
+
+Now, in order to make the table and figure, we need the data! Unlike the table
+and the figure that have their own boxes in the diagram, data actually has two:
+One for the data in the file, and one for data loaded into R. Let's add these as
+well as including the (potential) functions that will create each product/box in
+the design. Between the boxes, as labels to the arrows, are the names of the
+functions we'll eventually create that will make the products.
+
+```{mermaid}
+%%| label: fig-backward-data
+%%| fig-cap: Add the data file and loaded data to the pipeline design
+%%| fig-alt: Two new boxes for the file and loaded data added that connect with
+%%|   arrows to the table and figure.
+
+graph BT
     data_file["data_file<br>'data/cv-risk.csv'"] -->|"read_csv()"| cv_risk
     cv_risk -->|"create_table_descriptive_stats()"| table_descriptive_stats
-    cv_risk -->|"create_plot_distributions()"| plot_distributions
-    table_descriptive_stats -->|"tar_read()"| report
-    plot_distributions -->|"tar_read()"| report
+    cv_risk -->|"create_plot_counts()"| plot_counts
+    table_descriptive_stats -->|"?"| report
+    plot_counts -->|"?"| report
 ```
+
+This is our starting point for building up the pipeline. When we get to adding
+analysis products, you'll get a chance to brainstorm a design for adding new
+analysis products to the pipeline. In this session, we'll add the final `report`
+product and reading in the `cv_risk` data into the targets pipeline as well as
+loading the data in the `docs/report.qmd` file.
+
+## Building up our first target
 
 The very first target we want to create is to load in data from a file. So let's
 add it as a step in the `{targets}` pipeline. Open up the `_targets.R` file and
@@ -369,7 +417,9 @@ go to the end of the file, where the `list()` and `tar_target()` code is found.
 Delete all but one of the `tar_target()` inside the `list()`.
 
 To track the actual data file, we will need to create a pipeline target that
-defines the location of our file by using the argument `format = "file"`.
+defines the location of our file by using the argument `format = "file"`. This
+tells `{targets}` that the target is a file and to keep track of the file itself
+to watch for changes to it.
 
 ```{r}
 #| label: targets-data-path
@@ -425,7 +475,6 @@ others. So let's use `use_git_ignore()` to ignore it.
 ```{r}
 #| label: git-ignore-targets-meta
 #| eval: false
-#| purl: true
 #| filename: Console
 
 use_git_ignore("_targets/meta/meta")
@@ -437,7 +486,6 @@ automatically):
 
 ```{r}
 #| label: visualize-targets
-#| purl: true
 #| eval: false
 #| filename: Console
 
@@ -490,6 +538,12 @@ list(
 )
 ```
 
+Notice we use `readr::` with the `::`. That's because we don't want to load it
+with `library()` and instead explicitly tell R which package to get the function
+from. Especially in the context of `{targets}`, using the explicit namespacing
+(using `::`) for functions can substantially reduce bugs and issues when
+building and running pipelines.
+
 We use `show_col_types = FALSE` to suppress the message explaining which columns
 `{readr}` is reading into R. Now, let's run `{targets}` again using
 {{< var keybind.targets-make >}}. It should now also show something like:
@@ -539,52 +593,179 @@ readr::read_csv(here::here("data/cv-risk.csv"), show_col_types = FALSE)
 We use this syntax whenever we want to output or print a target object,
 including for tables and figures.
 
-```{r}
-#| label: purl-only-add-to-targets
-#| eval: false
-#| echo: false
-#| purl: true
-
-new_targets <- '
-list(
-    tar_target(
-        name = file,
-        command = "data/cv-risk.csv",
-        format = "file"
-    ),
-    tar_target(
-        name = cv_risk,
-        command = readr::read_csv(file, show_col_types = FALSE)
-    )
-)
-'
-# print_lines("_targets.R")
-revise_by_line_num(
-  path = "_targets.R",
-  insert_text = new_targets,
-  remove_original_lines = -28:-38,
-  insert_at_line = 28
-)
-git_ci("_targets.R", "Add new targets to run.")
-```
-
 We're now ready to start building our first item/product! But first, since we
 finished writing some code, let's style `_targets.R` using
 {{< var keybind.styler >}}. Before continuing, let's commit the changes we've
 made (including the files in the `_targets/` folder) by putting it to the Git
 history with {{< var keybind.git >}}. Then push the changes to GitHub.
 
-```{r}
-#| label: purl-only-commit-packages-to-targets
-#| eval: false
-#| echo: false
-#| purl: true
+## Adding Quarto as a target
 
-git_ci(
-  c("_targets", "_targets.R", "DESCRIPTION"),
-  "Tell targets about packages, add _targets"
+Let's create the "end" of the pipeline first. But, how do we add a Quarto file
+as a target? If we try to look through the `{targets}` documentation, we won't
+find anything specific for Quarto files. However, there is a helper package
+called `{tarchetypes}` that contains functions that make it easier to add
+specific types of files as targets, including Quarto files.
+
+Open up the `_targets.R` file. You can see at the top of the `_targets.R` file
+that there is a commented out line for loading the `{tarchetypes}` package. So
+let's uncomment that line so that it looks like this now:
+
+```r {filename="_targets.R"}
+# Load packages required to define the pipeline:
+library(targets)
+library(tarchetypes)
+```
+
+We don't have the `{tarchetypes}` package installed yet, so let's install it by
+going to the Console and using `use_package("tarchetypes")`. Because it is a
+required package for our targets pipeline, it would be considered a build
+dependency.
+
+```{r}
+#| label: tarchetypes-deps
+#| eval: false
+#| filename: Console
+
+use_package("tarchetypes")
+```
+
+Now, let's go back to the `_targets.R` file and go to the bottom of the file
+with the `list()` of `tar_target()` items. We will now add the new item for
+rendering the Quarto file that is called `tar_quarto()`. Like `tar_target()`,
+this takes a `name` argument. But unlike having a `command` argument like in
+`tar_target()`, `tar_quarto()` takes a `path` argument where you write the file
+path to the Quarto file. Let's add it:
+
+```{r}
+#| label: report-as-target
+#| eval: false
+#| filename: "_targets.R"
+
+list(
+  # ...,
+  tar_quarto(
+    name = report,
+    path = "docs/report.qmd"
+  )
 )
 ```
+
+Let's run `targets::tar_make()` with {{< var keybind.targets-make >}} to build
+the Quarto document. However, we will probably get an error because we haven't
+installed the `{quarto}` R package yet.
+
+<!-- TODO: Confirm error message -->
+
+So let's install the `{quarto}` R package to help `{targets}` connect to the
+Quarto file. Again, because this is required by the `{targets}` pipeline, this
+is a build dependency.
+
+```{r}
+#| label: quarto-deps
+#| eval: false
+#| filename: Console
+
+use_package("quarto")
+```
+
+Let's build the pipeline with {{< var keybind.targets-make >}} again. It should
+work! :tada: Let's also check the visualization of the pipeline with
+{{< var keybind.targets-vis >}}. You should now see the `report` target at the
+end of the pipeline. Notice how `report` isn't connected to `cv_risk`. Let's
+connect them.
+
+## Including target output in a Quarto document
+
+We haven't added anything to the `docs/report.qmd` file yet. It's basically an
+empty Quarto file. How might we, for example, load the data? The pipeline has
+code that reads in the data as the `cv_risk` target, right? How can we use that
+in the Quarto document?
+
+Open up the `docs/report.qmd` file and go to the code chunk called `setup`
+(should look like `{r setup}`). If there isn't one, create a new code chunk with
+{{< var keybind.chunk >}} at the bottom of the file and name the code chunk
+`setup`.
+
+Since we'll be using some `{targets}` functions in this Quarto document, let's
+add `library(targets)` to the `setup` code chunk. Now, in order use the
+`cv_risk` data that we added to the `_targets.R` pipeline, which has been stored
+in the the `_targets/` target "store" folder, we use `tar_read()` to read it in
+and assign it to the `cv_risk` object. It looks like:
+
+````markdown {filename="docs/report.qmd"}
+```{{r setup}}
+library(targets)
+cv_risk <- tar_read(cv_risk)
+```
+````
+
+Let's try to render this right now by using {{< var keybind.render >}}. We will
+likely get an error saying something about not finding the `{targets}` "store".
+This is because when we use a `{targets}` function like `tar_read()` in a Quarto
+document, Quarto will look for a folder called `_targets/` in the same folder
+that the Quarto document is in (which is where the R session is created in).
+When we render a Quarto document, the default location for the R session is the
+folder where the Quarto file is located, which is `docs/`. We don't have a
+folder called `docs/_targets/`. Instead, `_targets/` is in the root of the
+project.
+
+So we have to tell `{targets}` where to find the store, which we can do by using
+`targets::tar_config_set()`. This function allows us to set various
+configuration options for `{targets}`. One of these options is `store`, which we
+can use to tell `{targets}` where the `_targets/` store is located relative to
+the Quarto file.
+
+So in the `setup` code chunk, we'll add the `tar_config_set()` line right after
+`library(targets)`. Since the Quarto file is in the `docs/` folder, we can use
+`here::here()` to point to `"_targets"` to point to the store.
+
+````markdown {filename="docs/report.qmd"}
+```{{r setup}}
+library(targets)
+tar_config_set(store = here::here("_targets"))
+cv_risk <- tar_read(cv_risk)
+```
+````
+
+Let's try to render the file now with {{< var keybind.render >}}. It should work
+now without any errors! :tada: Great! Now let's run our pipeline again with
+{{< var keybind.targets-make >}}.
+
+When we run the pipeline with the Quarto target in it, we'll see that a new file
+is created in the `docs/` folder. When we use
+`targets::tar_config_set(store = ...)`, it creates a new file called
+`_targets.yaml` that tells `{targets}` where to find the store. We don't really
+need to track these files as they are automatically created, so let's tell Git
+to ignore them.
+
+```{r}
+#| label: gitignore-targets-yaml
+#| filename: Console
+#| eval: false
+
+use_git_ignore("_targets.yaml")
+```
+
+We also have several files that are created that we don't need to track, like
+the HTML files and the `docs/report_html/` folder. Since these two are
+automatically generated when we run the `{targets}` pipeline, let's ignore them
+too. We can use `*` to tell `.gitignore` to ignore all folders that end with
+`_files` or `.html`:
+
+```{r}
+#| label: gitignore-html-output
+#| filename: Console
+#| eval: false
+
+use_git_ignore("*_files")
+use_git_ignore("*.html")
+```
+
+Great! Let's check the visualization again with {{< var keybind.targets-vis >}}.
+The box for the `report` should now be connected to the `cv_risk` box. To end,
+let's commit the changes we've made to our project into the Git history with
+{{< var keybind.git >}} and push to GitHub.
 
 ## :book: Reading task: Fixing issues in the stored pipeline data
 
@@ -636,8 +817,13 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
 
 ## Summary
 
+- Design pipelines by starting from the end and working backwards.
+
 - Use a function-oriented workflow together with `{targets}` to build your data
   analysis pipeline and track your pipeline "targets".
+
+- Build up targets piece by piece. Let `{targets}` save the pipeline output and
+  store the results for you, rather than keep them in your Git history.
 
 - List individual "pipeline targets" using `tar_target()` within the
   `_targets.R` file and run them with `targets::tar_make()`.
@@ -645,7 +831,11 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
 - Visualize target items in your pipeline with `targets::tar_visnetwork()` or
   list outdated items with `targets::tar_outdated()`.
 
-- Use `targets::tar_read()` to access saved pipeline outputs.
+- Use `targets::tar_read()` to access saved pipeline outputs, whether in the
+  Console or in Quarto documents pipeline outputs.
+
+- Include Quarto documents in the pipeline by using `{tarchetypes}` and the
+  function `tar_quarto()`.
 
 ## Survey
 
