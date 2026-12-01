@@ -1,10 +1,3 @@
----
-execute:
-  eval: false
----
-
-{{< text_snippet wip >}}
-
 # Using the pipeline to build research output {#sec-pipelines-outputs}
 
 ```{r}
@@ -13,237 +6,60 @@ execute:
 
 source(here::here("R/functions.R"))
 library(tidyverse)
+library(dplyr)
+library(ggplot2)
+library(tidyr)
 library(targets)
-lipidomics <- read_csv(here::here("data/lipidomics.csv"))
+cv_risk <- read_csv(here::here("data/cv-risk.csv"))
 ```
 
-{{< text_snippet review_note >}}
-
-While creating creating pipelines can be incredibly helpful for managing
-projects and creating reproducible analyses, it can also be very difficult to
-build them effectively and in a manageable way. In this session, we will walk
-through a design-driven and visual approach to building a pipeline step by step,
-starting from the desired final outputs and working backwards to the raw data.
-We'll use this approach to build the products for our analysis project.
+While creating pipelines can be incredibly helpful for managing projects and
+creating reproducible analyses, it can also be very difficult to build them
+effectively and in a manageable way. In this session, we will build out our
+pipeline that we previously designed, by building up pieces towards our end
+product. We will use functional programming to design and create our functions
+that will create each of our pipeline's products.
 
 ## Learning objectives
 
 {{< include /includes/objectives/_pipelines-output.qmd >}}
 
-## Adding our Quarto report as a target in our pipeline
+{{< include /includes/_review-activity.qmd >}}
 
-::: {.callout-note collapse="true"}
-## :teacher: Teacher note
+## Building our next "product": A table of basic descriptive statistics
 
-Visually walk through this section, showing the products we want, highlighting
-the diagram and why we make these diagrams, and emphasizing the
-function-oriented workflow. Part of a function-oriented workflow is making these
-diagrams that explicitly show the steps (the functions) that transform one
-object to another.
-:::
-
-If you recall from @fig-pipeline-schematic, we had three items (that we call
-products) that we wanted to create from our lipidomics data:
-
-1. A table of basic descriptive statistics, which we'll call this
-   `table_descriptive_stats`.
-2. A plot of the continuous lipid variables, which we'll call this
-   `plot_distributions`.
-3. A report (Quarto document). We'll call this `report`.
-
-Let's add these products into the design of our `{targets}` pipeline that we
-made in @fig-our-pipeline-design. We'll indicate that our first two targets have
-been made in the graph, which now looks like what is shown in
-@fig-first-two-done-pipeline.
+Time to make our next "product"! Recalling from @fig-start-end-done, we finished
+the first two targets for loading in the data into R from the file. We also
+added the `tar_read()` link to the `report` from the table and figure. Also
+recall that we decided to call our table product `table_descriptive_stats` and
+to call the function that makes it `create_table_descriptive_stats()`. This
+function will take the `cv_risk` data as input (the first argument) and return
+the `table_descriptive_stats` as output.
 
 ```{mermaid}
-%%| label: fig-first-two-done-pipeline
-%%| fig-cap: Targets in our pipeline that we've done in the last session and
-%%|   those we will do in this session.
-%%| echo: false
+%%| label: fig-wip-status-table-next
+%%| fig-cap: Current status on pipeline, next to build is the table.
+%%| fig-alt: Diagram showing the current status, with loading the data targets
+%%|   set as 'done'.
 
-graph TB
-    data_file["data_file<br>'data/lipidomics.csv'"]:::done -->|"read_csv()"| lipidomics:::done
-    lipidomics -->|"create_table_descriptive_stats()"| table_descriptive_stats:::wip
-    lipidomics -->|"create_plot_distributions()"| plot_distributions:::wip
+graph BT
+    data_file["data_file<br>'data/cv-risk.csv'"]:::done -->|"read_csv()"| cv_risk:::done
+    cv_risk -->|"create_table_descriptive_stats()"| table_descriptive_stats:::wip
+    cv_risk -->|"create_plot_counts()"| plot_counts:::wip
     table_descriptive_stats -->|"tar_read()"| report:::wip
-    plot_distributions -->|"tar_read()"| report
+    plot_counts -->|"tar_read()"| report:::wip
 
     classDef done stroke-width:3px
     classDef wip fill:#ffedd6
 ```
 
-So in this session, we want to make the `table_descriptive_stats` and
-`plot_distributions` targets, then include them in the `report`. In order for us
-to slowly build this up, we will start at the end first: rendering our Quarto
-document to HTML in our `{targets}` pipeline.
-
-Open up the `docs/learning.qmd` file and go to the code chunk called `setup`
-(should look like `{r setup}`). If there isn't one, create a new code chunk with
-{{< var keybind.chunk >}} at the bottom of the file and name the code chunk
-`setup`.
-
-We'll be using some `{targets}` functions in this document, so let's add
-`library(targets)` to the `setup` code chunk. Since we'll eventually be adding
-code as functions into the `R/functions.R` file, we'll `source()` it right now
-in the `setup` code chunk and using `here::here()` to give the correct file path
-to the `R/functions.R` file. Lastly, in order use the `lipidomics` data that we
-added to the `_targets.R` pipeline in the last session (and that is also stored
-in the `_targets/` target "store"), we use `tar_read()` to read it in and assign
-it to the `lipidomics` object.
-
-````markdown {filename="docs/learning.qmd"}
-```{{r setup}}
-library(targets)
-source(here::here("R/functions.R"))
-lipidomics <- tar_read(lipidomics)
-```
-````
-
-Let's try to render this right now by using {{< var keybind.render >}}. We will
-likely get an error saying something about not finding the `{targets}` "store".
-This is because when we use a `{targets}` function like `tar_read()`, it will
-look for a folder called `_targets/` in the same folder that the R session is
-running in. When we render a Quarto document, the default location for the R
-session is the folder where the Quarto file is located, which is `docs/`. We
-don't have a folder called `docs/_targets/`. Instead, it is in the root of the
-project. So we have to tell `{targets}` where to find the store, which we can do
-by using `targets::tar_config_set()`. This function allows us to set various
-configuration options for `{targets}`. One of these options is `store`, which we
-can use to tell `{targets}` where the `_targets/` store is located relative to
-the Quarto file.
-
-So in the `setup` code chunk, we'll add the `tar_config_set()` line right after
-`library(targets)`. Since the Quarto file is in the `docs/` folder, we can use
-`here::here()` to point to `"_targets"` to point to the store.
-
-````markdown {filename="docs/learning.qmd"}
-```{{r setup}}
-library(targets)
-tar_config_set(store = here::here("_targets"))
-source(here::here("R/functions.R"))
-lipidomics <- tar_read(lipidomics)
-```
-````
-
-Let's try to render the file now with {{< var keybind.render >}}. It should work
-now without any errors! :tada:
-
-Great! Now let's include the Quarto file as a target in our pipeline. Open up
-the `_targets.R` file. But, how do we add a Quarto file as a target? If we try
-to look through the `{targets}` documentation, we won't find anything specific
-for Quarto files. However, there is a helper package called `{tarchetypes}` that
-contains functions that make it easier to add specific types of files as
-targets, including Quarto files. You can see at the top of the `_targets.R` file
-that there is a commented out line for loading the `{tarchetypes}` package. So
-let's uncomment that line so that it looks like this now:
-
-```r {filename="_targets.R"}
-# Load packages required to define the pipeline:
-library(targets)
-library(tarchetypes)
-```
-
-We don't have the `{tarchetypes}` package installed yet, so let's install it by
-going to the Console and using `use_package("tarchetypes")`.
-
-```{r}
-#| label: tarchetypes-deps
-#| purl: true
-#| eval: false
-#| filename: Console
-
-use_package("tarchetypes")
-```
-
-Now, let's go back to the `_targets.R` file and go to the bottom of the file
-with the `list()` of `tar_target()` items. We will now add the new item for
-rendering the Quarto file that is called `tar_quarto()`. Like `tar_target()`,
-this takes a `name` argument. But unlike having a `command` argument like in
-`tar_target()`, `tar_quarto()` takes a `path` argument where you write the file
-path to the Quarto file. Let's add it:
-
-```r {filename="_targets.R"}
-list(
-  ...,
-  tar_quarto(
-    name = quarto_doc,
-    path = "docs/learning.qmd"
-  )
-)
-```
-
-Since we've made some changes, let's first style the file using
-{{< var keybind.styler >}}. Now let's run `targets::tar_make()` with
-{{< var keybind.targets-make >}} to build the Quarto document. However, we will
-probably get an error because we haven't installed the `{quarto}` R package yet.
-
-<!-- TODO: Confirm error message -->
-
-So let's install the `{quarto}` R package to help `{targets}` connect to the
-Quarto file:
-
-```{r}
-#| label: quarto-deps
-#| purl: true
-#| eval: false
-#| filename: Console
-
-use_package("quarto")
-```
-
-Now, let's build the pipeline with {{< var keybind.targets-make >}} again. It
-should work! :tada: Let's also check the visualization of the pipeline with
-{{< var keybind.targets-vis >}}. You should now see the `quarto_doc` target at
-the end of the pipeline.
-
-When we run the pipeline with the Quarto target in it, we'll see that a new file
-is created in the `docs/` folder. When we use
-`targets::tar_config_set(store = ...)`, it creates two new files called
-`_targets.yaml` in both the project folder and `docs/` that contains details
-that tell `{targets}` where to find the store. We don't really need to track
-these files as they are automatically created, so let's tell Git to ignore them.
-
-```{r}
-#| label: gitignore-targets-yaml
-#| filename: Console
-#| eval: false
-
-use_git_ignore("_targets.yaml")
-```
-
-We also have several files that are created that we don't need to track, like
-the HTML files and the `docs/learning_files/` folder. Since these two are
-automatically generated when we run the `{targets}` pipeline, let's ignore them
-too. We can use `*` to tell `.gitignore` to ignore all folders that end with
-`_files` or `.html`:
-
-```{r}
-#| label: gitignore-html-output
-#| filename: Console
-#| eval: false
-
-use_git_ignore("*_files")
-use_git_ignore("*.html")
-```
-
-Great! So let's commit the changes we've made to our project into the Git
-history with {{< var keybind.git >}}.
-
-## Building our first "product": A table of basic descriptive statistics
-
-Time to make our first "product"! Recalling from @fig-first-two-done-pipeline,
-we decided to call our product `table_descriptive_stats` and to call the
-function that makes it `create_table_descriptive_stats()`. This function will
-take the `lipidomics` data as input (the first argument) and return the
-`table_descriptive_stats` as output.
-
-To wrangle the `lipidomics` into `table_descriptive_stats`, we'll use functions
-from `{tidyverse}`, specifically `{dplyr}`. We don't yet have `{tidyverse}`
-added to our dependencies, so let's add it! Because `{tidyverse}` is a
-"meta"-package (special type of package that makes it easy to install and load
-other packages), we need to add it to the `"depends"` section of the
-`DESCRIPTION` file.
+To make the `table_descriptive_stats` from `cv_risk`, we'll have to do some
+wrangling. We'll use functions from `{tidyverse}`, specifically `{dplyr}`. We
+don't yet have `{tidyverse}` added to our dependencies, so let's add it! Because
+`{tidyverse}` is a "meta"-package (special type of package that makes it easy to
+install and load other packages), we need to add it to the `"depends"` section
+of the `DESCRIPTION` file. The `"depends"` label is also used for build
+dependencies, but you almost never need to use this label
 
 ```{r}
 #| label: add-tidyverse-deps
@@ -259,17 +75,19 @@ If you try to run this code without using `"depends"`, you'll get an error that
 explains why you can't do that.
 :::
 
-Next, let's open up the `docs/learning.qmd` file and add `library(tidyverse)` to
-the `setup` code chunk, so that we can use the functions from `{tidyverse}`. Put
-it at the top of the `setup` code chunk, like below:
+Since we'll be prototyping code first before making it a function, we'll use the
+`docs/sandbox.qmd` file. Let's open up the `docs/sandbox.qmd` file and add
+`library(tidyverse)` to the `setup` code chunk, so that we can use the functions
+from `{tidyverse}`. We'll also use `library()` for `{targets}`, set the "store",
+and load the `cv_risk` data like we did in `docs/report.qmd`. Put it at the top
+of the `setup` code chunk, like below:
 
-````markdown {filename="docs/learning.qmd"}
+````markdown {filename="docs/sandbox.qmd"}
 ```{{r setup}}
 library(tidyverse)
 library(targets)
 tar_config_set(store = here::here("_targets"))
-source(here::here("R/functions.R"))
-lipidomics <- tar_read(lipidomics)
+cv_risk <- tar_read(cv_risk)
 ```
 ````
 
@@ -280,16 +98,46 @@ Then, below this code chunk, we'll create a new header called
 There are many different descriptive statistics we could use for the table, as
 well as different variables to include in it. Two commonly used descriptive
 statistics are the mean and standard deviation (SD). In our case, we could
-calculate the mean and SD for each metabolite and display those statistics in
-our table. To make the table more readable, we could also round the numbers from
-the statistics to one digit and have both statistics to look like `mean (SD)` as
-is commonly displayed in tables, and make the column names more human-readable.
+calculate the mean and SD for all number variables and display those statistics
+in our table. Because making tables nice and pretty can take a fair amount of
+time and tweaking, we will keep it simple and make a rather rough looking table.
 
-We can achieve this with code by using the split-apply-combine methodology and
-the `across()` function, which we covered in the
+::: callout-tip
+There are many R packages that provide some functions to simplify making a
+"table 1", for example
+[`tableone`](https://cran.r-project.org/web/packages/tableone/vignettes/introduction.html),
+[`gtsummary`](https://www.danieldsjoberg.com/gtsummary/), or
+[`janitor`](https://sfirke.github.io/janitor/). There are also many packages
+that provide functions for general-purpose table-making and styling, such as
+[`gt`](https://gt.rstudio.com) or
+[`kableExtra`](https://cran.r-project.org/web/packages/kableExtra/vignettes/awesome_table_in_html.html).
+They all have their pros and cons and depend on your specific needs. For this
+workshop, we want to focus on building reproducible workflows, rather than
+specifics about making nice looking output.
+:::
+
+What we'd like to create is a (very rough) table that looks a bit like the
+below:
+
+  | Variables  | Mean  | SD   |
+  | ---------- | ----- | ---- |
+  | Variable 1 | 1.2   | 0.2  |
+  | Variable 2 | 23.34 | 1.24 |
+
+However, our data currently looks like:
+
+```{r}
+#| label: admin-show-data-for-table
+#| echo: false
+
+cv_risk
+```
+
+We'll need to use a mix of pivoting and using split-apply-combine, which we
+covered in the
 [split-apply-combine](https://r-cubed-intermediate.rostools.org/sessions/split-apply-combine)
-session of the intermediate workshop. Representing this visually, where each
-node is a data frame, it might look like:
+session of the intermediate workshop, to get to the right structure.
+Representing this visually, where each node is a data frame, it might look like:
 
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
@@ -305,32 +153,29 @@ step.
 %%| echo: false
 
 flowchart TB
-    lipidomics -->|"group_by()"| by_metabolite
-    by_metabolite -->|"summarise()"| calculate_mean_sd
-    calculate_mean_sd -->|"mutate()"| rounded_output
-    rounded_output -->|"mutate()"| mean_sd_column
-    mean_sd_column -->|"select()"| readable_column_names
+    cv_risk -->|"select()<br>numeric only"| only_numeric
+    only_numeric -->|"pivot_longer()"| long_format
+    long_format -->|"group_by()"| by_variable
+    by_variable -->|"summarise()"| calculate_mean_sd
 ```
 
 The functions to create each object might be something like:
 
-1. `group_by()` to split the dataset by the metabolites.
-2. `summarise()` to calculate the `mean()` and standard deviation (`sd()`) for
-   each metabolite.
-3. `mutate()` to `round()` the calculated mean and standard deviation to 1
-   digit.
-4. `mutate()` with `glue()` to combine the mean and standard deviation columns
-   into one column.
-5. `select()` to keep the columns we want and rename them to be more
-   human-readable.
+1. `select()` to keep only the variables that are numeric with `where()` and
+   `is.numeric()`.
+2. `pivot_longer()` to get the data so that there is at least two columns, one
+   for the variables names and one with the variables' values. Each row should
+   be for a single variable rather than for a participant.
+3. `group_by()` to split the dataset by the variables of interest.
+4. `summarise()` with `across()` to calculate the `mean()` and standard
+   deviation (`sd()`) for each variable.
 
-For both steps 2 and 3, we could use these functions and modify or create
-specific columns by referring to them directly (e.g.
-`summarise(mean_value = ...)`). Or we could make the function more robust by
-using the `across()` functional so that it applies the same transformations on
-multiple columns based on some condition. By using this function, our code
-doesn't depend on the exact names of the columns in the data frame, so if they
-change names, our code will still work.
+For step 4 with `summarise()`, we could either directly create or modify columns
+with e.g. `summarise(mean_value = ...)` or we could use the `across()`
+functional. With `across()`, it makes the code a bit more robust and
+"extensible" so that it can apply one or more transformations on one or more
+columns. By using this function, we don't need to explicitly write out the names
+of the new columns, we can let `across()` auto-create them.
 
 If we look at the help documentation of `?across` (and by recalling from the
 [intermediate](https://r-cubed-intermediate.rostools.org/sessions/split-apply-combine)
@@ -342,9 +187,6 @@ apply to our columns.
 
 Slowly build up this pipe of functions, running it each time you add a function
 to the pipe. Explain what the code is doing and why at each step.
-
-Explain that we use `glue::glue()` so that we don't have to explicitly load the
-package with `library(glue)`.
 :::
 
 Let's write out the code we planned above in the code chunk that we just
@@ -352,35 +194,19 @@ created:
 
 ```{r}
 #| label: mean-sd-by-each-metabolite
-#| filename: "docs/learning.qmd"
+#| filename: "docs/sandbox.qmd"
 
-lipidomics |>
-  group_by(metabolite) |>
-  summarise(across(value, list(mean = mean, sd = sd))) |>
-  mutate(across(where(is.numeric), \(x) round(x, digits = 1))) |>
-  mutate(MeanSD = glue::glue("{value_mean} ({value_sd})")) |>
-  select(Metabolite = metabolite, "Mean SD" = MeanSD)
+cv_risk |>
+  select(where(is.numeric)) |>
+  pivot_longer(everything()) |>
+  group_by(name) |>
+  summarise(across(value, list(mean = mean, sd = sd)))
 ```
 
 After we've made it, let's style the file using {{< var keybind.styler >}}.
-Then, run the `{targets}` pipeline with {{< var keybind.targets-make >}} to make
-sure it all works.
-
-Since we are using a function from the `{glue}` package, we should add it to our
-dependencies in the `DESCRIPTION` file:
-
-```{r}
-#| label: add-glue-deps
-#| eval: false
-#| purl: true
-#| filename: Console
-
-use_package("glue")
-```
-
 Then, commit the changes to the Git history with {{< var keybind.git >}}.
 
-We've made this code, but now we want to convert this code into our
+Now that we've made this code, it's time to convert it into our
 `create_table_descriptive_stats()` function so that we can then add it as a
 target in our pipeline. Time to try it on your own!
 
@@ -396,8 +222,8 @@ your R project.
 
 **Time: \~15 minutes.**
 
-In the `docs/learning.qmd` file, use the function-oriented workflow, as taught
-in the [intermediate
+In the `docs/sandbox.qmd` file, use the function-oriented workflow, as taught in
+the [intermediate
 workshop](https://r-cubed-intermediate.rostools.org/sessions/functions#the-basics-of-a-function),
 to take the code we wrote above and convert it into a function. Start with
 making it into a function in the Quarto file first before moving it to the
@@ -410,19 +236,18 @@ create_table_descriptive_stats <- function(data) {
     ___
 }
 
-# Use it like this, which should give the same output as before.
-create_table_descriptive_stats(lipidomics)
+create_table_descriptive_stats(targets::tar_read(cv_risk))
 ```
 ````
 
 Complete these tasks:
 
-1. Convert the code into a function by using the scaffold above, wrapping it
-   with `function() {...}` and naming the new function
-   `create_table_descriptive_stats`.
+1. Convert the code you wrote into a function by using the scaffold above,
+   wrapping it with `function() {...}` and naming the new function
+   `create_table_descriptive_stats` (already included in the scaffold).
 
 2. Paste the code we all wrote together into the body of the function. Replace
-   `lipidomics` in the code we wrote with `data` and put `data` as an argument
+   `cv_risk` in the code we wrote with `data` and put `data` as an argument
    inside the brackets of `function()` (it will already be there from the
    scaffolding code).
 
@@ -439,7 +264,7 @@ Complete these tasks:
 5. Style the code using {{< var keybind.styler >}} to make sure it is formatted
    correctly.
 
-6. Place your *cursor* inside the function and add some roxygen documentation
+6. Place your *cursor* inside the function and add some Roxygen documentation
    with {{< var keybind.roxygen >}}. Remove the lines that contain `@examples`
    and `@export`, then fill in the other details (like the `@params` and
    `Title`). In the `@return` section, write "A data.frame/tibble."
@@ -447,10 +272,11 @@ Complete these tasks:
 7. Cut and paste the function over into the `R/functions.R` file.
 
 8. Source the `R/functions.R` file with {{< var keybind.source >}}, and then
-   test the code out by running `create_table_descriptive_stats(lipidomics)` in
-   the Console. If it works, do the last task.
+   test the code out by running
+   `create_table_descriptive_stats(targets::tar_read(cv_risk))` in the Console.
+   If it works, do the last task.
 
-9. Save both files (`docs/learning.qmd` and `R/functions.R`). Then open the Git
+9. Save both files (`docs/sandbox.qmd` and `R/functions.R`). Then open the Git
    interface and commit the changes you made to them with
    {{< var keybind.git >}}. Then push your changes up to GitHub.
 
@@ -462,39 +288,167 @@ function. This is called an *implicit return* and we will be using this feature
 throughout the rest of this workshop.
 :::
 
+::: {.callout-note collapse="true" appearance="minimal" title="**Click for the solution**. Only click if you are struggling or are out of time."}
 ```{r}
-#| label: solution-descriptive-stats
-#| code-fold: true
+#| label: solution-descriptive-stats-function
 #| output: false
-#| code-summary: >-
-#|   **Click for a potential solution**. Only click if you are struggling or are
-#|   out of time.
+#| filename: "R/functions.R"
 
-#' Calculate descriptive statistics of each metabolite.
+#' Calculate descriptive statistics of each variable.
 #'
-#' @param data The lipidomics dataset.
+#' @param data The CV risk dataset.
 #'
 #' @return A data.frame/tibble.
 #'
 create_table_descriptive_stats <- function(data) {
   data |>
-    dplyr::group_by(metabolite) |>
+    dplyr::select(tidyselect::where(is.numeric)) |>
+    tidyr::pivot_longer(tidyselect::everything()) |>
+    dplyr::group_by(name) |>
+    dplyr::summarise(dplyr::across(value, list(mean = mean, sd = sd)))
+}
+```
+
+Test that the function works after `source()`ing the `R/functions.R` file:
+
+```{r}
+#| label: admin-test-desc-stats-fn
+#| include: false
+
+create_table_descriptive_stats(cv_risk)
+```
+
+```{r}
+#| label: solution-test-desc-stats-fn
+#| filename: "Console"
+#| eval: false
+
+create_table_descriptive_stats(targets::tar_read(cv_risk))
+```
+
+And run this to add `{tidyselect}` as a dependency.
+
+```{r}
+#| label: solution-add-tidyselect-dep
+#| filename: "Console"
+#| eval: false
+
+use_package("tidyselect")
+```
+:::
+
+{{< text_snippet sticky_up >}}
+
+## :technologist: Extra exercise: Make the table prettier
+
+**Time: \~5-15 minutes.**
+
+If you finished the above exercise and there is still time, you can try to do
+this exercise. Right now, the output from `create_table_descriptive_stats()`
+will be added into `docs/report.qmd` to create a table is not very pretty. So
+try to modify the `create_table_descriptive_stats()` function in `R/functions.R`
+to make the output nicer.
+
+There are many ways you could improve the table. Below is a list of some
+potential ways. All of the listed ways below use code we covered throughout the
+[intermediate workshop](https://r-cubed-intermediate.rostools.org), so you can
+use that as a reference.
+
+- Rounding the numbers to one or two decimals. For example, using `round()` on
+  numeric columns (e.g. `where(is.numeric)`) in a `across()` within a
+  `mutate()`.
+- Fixing the names of the columns to something that would be used in a table.
+  For example, using `select()` or `rename()` at the end of the function.
+- Converting the names of the variables to be more human-readable. For example,
+  using `str_replace_all()` to replace `_` with a space.
+- Joining the mean and standard deviation columns together into a single value
+  (and single column). For example, using `mutate()` and `glue::glue()` to
+  combine the two columns into something that formats like `MEAN (SD)`, e.g.
+  `2.3 (0.2)`.
+
+As you update the code, remember to:
+
+- Append the name of the package that the functions come from that are inside
+  your function using `::`.
+- Style the code using {{< var keybind.styler >}} to make sure it is formatted
+  correctly.
+- Use `use_package()` for any packages you used inside your function that is not
+  already in the `DESCRIPTION` file. Any package you add as a dependency that is
+  used inside your functions would be considered a build dependency.
+- Test your changes by sourcing the `R/functions.R` file with
+  {{< var keybind.source >}}, and then running
+  `create_table_descriptive_stats(targets::tar_read(cv_risk))` in the Console
+  until the output looks like you want it to look like.
+
+At the end, make sure to save `R/functions.R` and then open the Git interface
+and commit the changes you made to them with {{< var keybind.git >}}. Then push
+your changes up to GitHub.
+
+::: {.callout-note collapse="true" appearance="minimal" title="**Click for the solution**. Only click if you are struggling or are out of time."}
+These are some potential changes you could make to the function to make it
+prettier.
+
+```{r}
+#| label: solution-descriptive-stats-prettier
+#| output: false
+#| purl: true
+
+#' Calculate descriptive statistics of each variable.
+#'
+#' @param data The CV risk dataset.
+#'
+#' @return A data.frame/tibble.
+#'
+create_table_descriptive_stats <- function(data) {
+  data |>
+    dplyr::select(tidyselect::where(is.numeric)) |>
+    tidyr::pivot_longer(tidyselect::everything()) |>
+    dplyr::group_by(name) |>
     dplyr::summarise(dplyr::across(value, list(mean = mean, sd = sd))) |>
+    # dplyr::mutate(name = name |>
+    #   stringr::str_replace_all("_", " ")
+    # ) |>
+    # Round all number columns to one digit.
     dplyr::mutate(dplyr::across(
       tidyselect::where(is.numeric),
       \(x) round(x, digits = 1)
     )) |>
+    # Join the mean and SD columns into one so it looks like, e.g. `2.3 (0.2)`.
     dplyr::mutate(MeanSD = glue::glue("{value_mean} ({value_sd})")) |>
-    dplyr::select(Metabolite = metabolite, `Mean SD` = MeanSD)
+    # Rename the columns so that they will look how you want them to look in
+    # the table.
+    dplyr::select(Variable = name, `Mean SD` = MeanSD)
 }
-
-# create_table_descriptive_stats(lipidomics)
-
-# Adding the new dependencies
-# use_package("tidyselect")
 ```
 
-{{< text_snippet sticky_up >}}
+Test it out in the Console with:
+
+```{r}
+#| label: admin-test-pretty-table-fixes
+#| include: false
+
+create_table_descriptive_stats(cv_risk)
+```
+
+```{r}
+#| label: solution-test-pretty-table-fixes
+#| filename: "Console"
+#| eval: false
+
+create_table_descriptive_stats(targets::tar_read(cv_risk))
+```
+
+If you use the `{glue}` package, add it to the dependencies in the `DESCRIPTION`
+file:
+
+```{r}
+#| label: solution-add-glue-deps
+#| eval: false
+#| filename: Console
+
+use_package("glue")
+```
+:::
 
 ## Adding the first "product" function to the pipeline
 
@@ -506,20 +460,21 @@ Add a new `tar_target()` to the end of the `list()`. It should look like:
 ```{r}
 #| label: targets-basic-stats
 #| eval: false
-#| filename: "targets.R"
+#| filename: "_targets.R"
 
 list(
-  ...,
+  # ...,
   tar_target(
     name = table_descriptive_stats,
-    command = create_table_descriptive_stats(lipidomics)
+    command = create_table_descriptive_stats(cv_risk)
   )
 )
 ```
 
-Style the file using {{< var keybind.styler >}}. Then, open the
-`docs/learning.qmd` file and go to the bottom of the file. Create a new header
-called `## Results: Basic stats table` and add a new code chunk below it with
+Style the file using {{< var keybind.styler >}}. Next we can add this to our
+`docs/report.qmd` file and create an actual table. Open the `docs/report.qmd`
+file and go to the bottom of the file. Create a new header called
+`## Results: Basic stats table` and add a new code chunk below it with
 {{< var keybind.chunk >}}. In this code chunk we need to add the output from the
 `{targets}` target using `tar_read()`. We also want to convert the data frame
 into a nice Markdown table using `knitr::kable()` with a `caption`. So the code
@@ -528,31 +483,44 @@ chunk should look like:
 ```{r}
 #| label: basic-stats-table-in-qmd
 #| eval: false
-#| filename: "docs/learning.qmd"
+#| filename: "docs/report.qmd"
 
 tar_read(table_descriptive_stats) |>
   knitr::kable(
-    caption = "The mean and standard deviation of metabolites in the lipidomics dataset."
+    caption = "Basic descriptive statistics on variables in the CV risk dataset."
   )
 ```
 
 ```{r}
+#| label: admin-basic-stats-table-in-qmd
 #| echo: false
 
-lipidomics |>
+cv_risk |>
   create_table_descriptive_stats() |>
   knitr::kable(
-    caption = "The mean and standard deviation of metabolites in the lipidomics dataset."
+    caption = "Basic descriptive statistics on variables in the CV risk dataset."
   )
 ```
 
-Style the file using {{< var keybind.styler >}}. Now time for us to see if the
-pipeline builds! First, let's see how the visualization looks. Run
-`targets::tar_visnetwork()` using {{< var keybind.targets-vis >}} to see that it
-now detects the new connections between the pipeline targets. Then, run
-`targets::tar_make()` with {{< var keybind.targets-make >}}. Let's run
-`targets::tar_visnetwork()` again with {{< var keybind.targets-vis >}} to see
-the updated pipeline graph. Neat eh! :tada:
+Since we used `{knitr}` in `docs/report.qmd`, we need to add it as a build
+dependency:
+
+```{r}
+#| label: add-knitr-dep
+#| filename: Console
+#| eval: false
+
+use_package("knitr")
+```
+
+Next, style the `docs/report.qmd` file using {{< var keybind.styler >}}. Now
+time for us to see if the pipeline builds! First, let's see how the
+visualization looks. Run `targets::tar_visnetwork()` using
+{{< var keybind.targets-vis >}} to see that it now detects the new connections
+between the pipeline targets. Then, run `targets::tar_make()` with
+{{< var keybind.targets-make >}}. Let's run `targets::tar_visnetwork()` again
+with {{< var keybind.targets-vis >}} to see the updated pipeline graph. Neat eh!
+:tada:
 
 When we run the pipeline, we should get an HTML file output from the Quarto
 document. Let's open that up in a web browser to see the table we created! You
@@ -571,38 +539,46 @@ Show this diagram again on the screen to remind the learners of the overall plan
 and the next steps.
 :::
 
-Let's return back to our overall design and plan for this project and pipeline
-by look at our diagram again in @fig-first-three-done-pipeline. We've now made
-our first product, the next is the figure!
+Let's return back to our current design and plan for our pipeline by look at our
+diagram again in @fig-wip-status-figure-next. We've now made our first product,
+the next is the figure!
 
 ```{mermaid}
-%%| label: fig-first-three-done-pipeline
-%%| fig-cap: The first product added to the pipeline, two more items to go.
-%%| echo: false
+%%| label: fig-wip-status-figure-next
+%%| fig-cap: Table product finished, next to build is the figure.
+%%| fig-alt: Diagram showing the current status, now with the table target set
+%%|   as done.
 
-graph TB
-    data_file["data_file<br>'data/lipidomics.csv'"]:::done -->|"read_csv()"| lipidomics:::done
-    lipidomics -->|"create_table_descriptive_stats()"| table_descriptive_stats:::done
-    lipidomics -->|"create_plot_distributions()"| plot_distributions:::wip
+graph BT
+    data_file["data_file<br>'data/cv-risk.csv'"]:::done -->|"read_csv()"| cv_risk:::done
+    cv_risk -->|"create_table_descriptive_stats()"| table_descriptive_stats:::done
+    cv_risk -->|"create_plot_counts()"| plot_counts:::wip
     table_descriptive_stats -->|"tar_read()"| report:::wip
-    plot_distributions -->|"tar_read()"| report
+    plot_counts -->|"tar_read()"| report:::wip
 
     classDef done stroke-width:3px
     classDef wip fill:#ffedd6
 ```
 
-We've learned that we can create data frames as outputs from our pipeline, but
-the nice thing with `{targets}` is that we can create other types of objects
-too, like figures!
+Since we've made a table for the continuous variables, let's make a plot of the
+binary variables. For plotting binary variables, the best graph is a bar chart.
+We'll have one bar chart per variable, which we can easily do by using
+`facet_wrap()` in `{ggplot2}`. As we did with the table, we need to use
+`pivot_longer()` to get the data frame into the long format that `facet_wrap()`
+needs. So we'll use the same `select()` with `pivot_longer()` like we did above
+for the table.
 
-Let's write code to create our first plot product. Since we're using `{ggplot2}`
-to make these figures, we'll add it to our `DESCRIPTION` file.
+We've learned that we can create data frames as outputs from our targets
+pipeline, but the nice thing with `{targets}` is that we can create other types
+of objects too, like figures!
+
+Let's write code to create our first plot product. Since we'll use `{ggplot2}`
+to make figures, let's add it to our `DESCRIPTION` file as a build dependency.
 
 ```{r}
 #| label: add-ggplot2-deps
-#| eval: false
-#| purl: true
 #| filename: Console
+#| eval: false
 
 use_package("ggplot2")
 ```
@@ -614,81 +590,71 @@ Slowly build up this plot code, running it each time you add a new line/layer
 and explaining what it does and why we're doing it.
 :::
 
-Next, we'll switch back to `docs/learning.qmd` and write the code to this plot
-of the distribution of each metabolite. Create a new header called
-`## Plot of distributions` and add a new code chunk below it with
+Next, we'll switch back to `docs/sandbox.qmd` and write the code to this plot of
+the counts of each binary variable. Create a new header called
+`## Plot of counts` and add a new code chunk below it with
 {{< var keybind.chunk >}}.
 
-We'll use `geom_histogram()`, nothing too fancy. And since the data is already
-in long format, we can easily use `facet_wrap()` to create a plot for each
-metabolite. We use `scales = "free"` because each metabolite doesn't have the
-same range of values (some are small, others are quite large). Just to make the
-plot a bit more aesthetically pleasing, we'll change the theme to
-`theme_minimal()`.
+We'll use `geom_bar()` for the bar chart. It requires only one column: the
+values of the variable. We can use `pivot_longer()` to get the data in long
+format, so we can easily use `facet_wrap()` to create a plot for each variable.
+The `x` axis will have the values of the variables and the `facet_wrap()` will
+contain the variable names, which are the two columns created when we use
+`pivot_longer()`. Like the table, we'll make a very rough looking figure that
+isn't very pretty. We just want to get an initially product created to put into
+the pipeline as a target.
 
 ```{r}
-#| label: histogram-metabolites
-#| fig-cap: >-
-#|   Histograms showing the distribution of all metabolites in the lipidomics
-#|   dataset.
-#| filename: "docs/learning.qmd"
+#| label: create-bar-binary
+#| filename: "docs/sandbox.qmd"
 
-ggplot(lipidomics, aes(x = value)) +
-  geom_histogram() +
-  facet_wrap(vars(metabolite), scales = "free") +
-  theme_minimal()
+cv_risk |>
+  select(where(is.logical)) |>
+  pivot_longer(everything()) |>
+  ggplot(aes(x = value)) +
+  geom_bar() +
+  facet_wrap(vars(name))
 ```
 
-We want to keep it simple for now, as this workshop isn't about making nice
-figures, it's mainly about how to build reproducible pipelines. So for now, run
-`{styler}` with {{< var keybind.styler >}}, then run the pipeline with
-{{< var keybind.targets-make >}} to check that everything builds correctly. Open
-the updated HTML file to check how it looks. Then, we'll add and commit the
-changes to the Git history with {{< var keybind.git >}} and push the changes up
-to GitHub.
+We keep the figure very simple, as this workshop is about building reproducible
+pipelines, not making nice figures. Let's style the document with
+{{< var keybind.styler >}}, then add and commit the changes to the Git history
+with {{< var keybind.git >}}, and lastly push the changes up to GitHub.
 
-Time for you to convert the code into a function.
+Next, it's time for you to convert the code into a function.
 
 ## :technologist: Exercise: Convert the plot code to a function
 
-::: {.callout-note collapse="true"}
-## :teacher: Teacher note
+**Time: \~15 minutes.**
 
-After the exercise time has passed, ask how many have completed this exercise.
-Depending on how many have finished, help the ones who haven't finished and tell
-those who have to move on to the next exercise.
-:::
+For now, we will only take the code to make the bar plot and convert it into a
+function. Just like you did with the `create_table_descriptive_stats()` function
+in the exercise above, complete these tasks, using the scaffolding code below to
+help you get started:
 
-**Time: \~10 minutes.**
-
-For now, we will only take the code to make the distribution plot and convert it
-into a function. Just like you did with the `create_table_descriptive_stats()`
-function in the exercise above, complete these tasks, using the scaffolding code
-below to help you get started:
-
-```r {filename="docs/learning.qmd"}
-create_plot_distributions <- function(data) {
+```r {filename="docs/sandbox.qmd"}
+create_plot_counts <- function(data) {
   data |>
     ___
 }
 
-# Use it like, which should give the same output as before.
-create_plot_distributions(lipidomics)
+create_plot_counts(targets::tar_read(cv_risk))
 ```
 
-1. Wrap the plot code inside `docs/learning.qmd` with `function() {...}` and
-   name the new function `create_plot_distributions`.
+1. Wrap the plot code inside `docs/sandbox.qmd` with `function() {...}` and use
+   the name `create_plot_counts`, which is already given in the scaffold for the
+   new function.
 
-2. Replace `lipidomics` with `data` and put `data` as an argument inside the
+2. Replace `cv_risk` with `data` and put `data` as an argument inside the
    brackets of `function()` (already done in the scaffolding code).
 
-3. Add `ggplot2::` to the start of each `{ggplot2}` function used inside your
-   function.
+3. Add the package name to the start of each function, e.g. `ggplot2::` to the
+   start of each `{ggplot2}` function.
 
 4. Style using {{< var keybind.styler >}} to make sure it is formatted
    correctly.
 
-5. With the *cursor* inside the function, add some roxygen documentation with
+5. With the *cursor* inside the function, add some Roxygen documentation with
    {{< var keybind.roxygen >}}. Remove the lines that contain `@examples` and
    `@export`, then fill in the other details (like the `@params` and `Title`).
    In the `@return` section, write "A plot object."
@@ -696,53 +662,66 @@ create_plot_distributions(lipidomics)
 6. Cut and paste the function over into the `R/functions.R` file.
 
 7. Source the `R/functions.R` file with {{< var keybind.source >}} and then test
-   the code by running `create_plot_distributions(lipidomics)` in the Console.
-   If it works, do the last task.
+   the code by running `create_plot_counts(targets::tar_read(cv_risk))` in the
+   Console. If it works, do the last task.
 
 8. Save both files and then open the Git interface and commit the changes you
    made to them with {{< var keybind.git >}}. Finally push your changes up to
    GitHub.
 
+::: {.callout-note collapse="true" appearance="minimal" title="**Click for the solution**. Only click if you are struggling or are out of time."}
 ```{r}
-#| label: solution-new-function-descriptive-plots
-#| code-fold: true
-#| code-summary: >-
-#|   **Click for the solution**. Only click if you are struggling or are out of
-#|   time.
+#| label: solution-new-function-count-plots
+#| filename: "R/functions.R"
 
-## This should be in the R/functions.R file.
-#' Plot for basic distribution of metabolite data.
+#' Plot for basic counts of variables in the CV risk data.
 #'
-#' @param data The lipidomics dataset.
+#' @param data The CV risk dataset.
 #'
 #' @return A plot object.
 #'
-create_plot_distributions <- function(data) {
+create_plot_counts <- function(data) {
   data |>
+    dplyr::select(tidyselect::where(is.logical)) |>
+    tidyr::pivot_longer(tidyselect::everything()) |>
     ggplot2::ggplot(ggplot2::aes(x = value)) +
-    ggplot2::geom_histogram() +
-    ggplot2::facet_wrap(ggplot2::vars(metabolite), scales = "free") +
-    ggplot2::theme_minimal()
+    ggplot2::geom_bar() +
+    ggplot2::facet_wrap(ggplot2::vars(name))
 }
-
-# Testing the function
-# create_plot_distributions(lipidomics)
 ```
 
-{{< text_snippet sticky_up >}}
+And source and test that the code works with:
+
+```{r}
+#| label: admin-test-figure
+#| include: false
+
+create_plot_counts(cv_risk)
+```
+
+```{r}
+#| label: solution-test-figure
+#| filename: "Console"
+#| eval: false
+
+create_plot_counts(targets::tar_read(cv_risk))
+```
+:::
+
+Continue to the next exercise if you've finished.
 
 ## :technologist: Exercise: Adding the plot function to the pipeline
 
-**Time: \~10 minutes.**
+**Time: \~15 minutes.**
 
 Add the plot function you just created in the exercise above as a `tar_target()`
 item within the `list()` at the bottom of the `_targets.R` file and as an output
-in the `docs/learning.qmd` file.
+in the `docs/report.qmd` file.
 
 1. Open the `_targets.R` file and add a new `tar_target()` to the end of the
    `list()`. Follow the same pattern as you've done with the other targets: Set
-   `name` to `plot_distributions` and `command` to `create_plot_distributions()`
-   with `lipidomics` as the argument.
+   `name` to `plot_counts` and `command` to `create_plot_counts()` with
+   `cv_risk` as the argument.
 
 2. Style the file using {{< var keybind.styler >}}.
 
@@ -757,10 +736,11 @@ in the `docs/learning.qmd` file.
    see the updated pipeline graph. You should see that the new item is now up to
    date.
 
-6. Open the `docs/learning.qmd` file and go to the bottom of the file. Create a
-   new header called `## Results: Distribution plot` and add a new code chunk
-   below it with {{< var keybind.chunk >}}. In this code chunk, use `tar_read()`
-   to insert the output from the `plot_distributions` target and print it.
+6. Open the `docs/report.qmd` file and go to the bottom of the file. Create a
+   new header called `## Results: Counts of binary variables` and add a new code
+   chunk below it with {{< var keybind.chunk >}}. In this code chunk, use
+   `tar_read()` to insert the output from the `plot_distributions` target and
+   print it.
 
 7. Style the file using {{< var keybind.styler >}}.
 
@@ -773,176 +753,157 @@ in the `docs/learning.qmd` file.
 10. If everything is good, then commit the changes to the Git history with
     {{< var keybind.git >}}. Then push your changes up to GitHub.
 
+::: {.callout-note collapse="true" appearance="minimal" title="**Click for the solution**. Only click if you are struggling or are out of time."}
+Add the plot function to the `{targets}` pipeline.
+
 ```{r}
 #| label: solution-plot-to-pipeline
 #| eval: false
 #| filename: "_targets.R"
-#| code-fold: true
-#| code-summary: >-
-#|   **Click for the solution**. Only click if you are struggling or are out of
-#|   time.
 
 list(
   # ...,
   tar_target(
-    name = plot_distributions,
-    command = create_plot_distributions(lipidomics)
+    name = plot_counts,
+    command = create_plot_counts(cv_risk)
   )
 )
 ```
 
+And in the `docs/report.qmd` file, insert the figure with:
+
 ```{r}
 #| label: solution-plot-to-quarto
 #| eval: false
-#| filename: "docs/learning.qmd"
-#| code-fold: true
-#| code-summary: >-
-#|   **Click for the solution**. Only click if you are struggling or are out of
-#|   time.
+#| filename: "docs/report.qmd"
 
-tar_read(plot_distributions)
+tar_read(plot_counts)
 ```
+:::
 
 {{< text_snippet sticky_up >}}
 
-## :technologist: Extra exercise: Test out how `tar_outdated()` and `tar_visnetwork()` work
-
-**Time: \~10 minutes.**
-
-Make a change to one of your functions and test out how the `tar_outdated()` and
-`tar_visnetwork()` work.
-
-1. Open up the `R/functions.R` file and go to the
-   `create_table_descriptive_stats()` function.
-
-2. Add median and interquartile range (IQR) to the `dplyr::summarise()`
-   function, by adding it to the end of `list(mean = mean, sd = sd)`, after the
-   second `sd`. Note, IQR should look like `iqr = IQR` since we want the output
-   columns to have a lowercase for the column names.
-
-3. Do the same thing as we did for the `Mean (SD)` column using `glue::glue()`
-   to create a new column called `Median (IQR)`. You can do this by adding
-   another line below the `MeanSD` code in the `mutate()`.
-
-4. Rename the column in the `dplyr::select()` function to be more
-   human-readable, like `Median IQR`.
-
-5. Style using {{< var keybind.styler >}}.
-
-6. Run `tar_outdated()` and `tar_visnetwork()` in the Console (or by using the
-   Command Palette {{< var keybind.palette >}}, then "targets outdated" or
-   "targets visual"). What does it show?
-
-7. Run `tar_make()` in the Console or with {{< var keybind.targets-make >}}.
-   Re-check for outdated targets and visualize the network again.
-
-8. Check the updated HTML file to confirm that the table has the added
-   statistics, either by opening the HTML file in the browser or by re-rendering
-   the Quarto document with {{< var keybind.render >}}.
-
-```{r}
-#| label: extra-solution-modify-descriptive-stats
-#| code-fold: true
-#| code-summary: >-
-#|   **Click for a potential solution**. Only click if you are struggling or are
-#|   out of time.
-
-create_table_descriptive_stats <- function(data) {
-  data |>
-    dplyr::group_by(metabolite) |>
-    dplyr::summarise(dplyr::across(
-      value,
-      list(
-        mean = mean,
-        sd = sd,
-        median = median,
-        iqr = IQR
-      )
-    )) |>
-    dplyr::mutate(dplyr::across(
-      tidyselect::where(is.numeric),
-      ~ round(.x, digits = 1)
-    )) |>
-    dplyr::mutate(
-      MeanSD = glue::glue("{value_mean} ({value_sd})"),
-      MedianIQR = glue::glue("{value_median} ({value_iqr})")
-    ) |>
-    dplyr::select(
-      Metabolite = metabolite,
-      `Mean SD` = MeanSD,
-      `Median IQR` = MedianIQR
-    )
-}
-```
-
 ## :technologist: Extra exercise: Make the plot prettier
 
-**Time: \~10 minutes.**
+**Time: \~10-20 minutes.**
 
-If you still have time, make your plot prettier, while testing out how the
-`tar_outdated()` and `tar_visnetwork()` work, and re-building the products, as
-you make changes.
+If you've finished the last two exercises early and there is still time, you can
+try to improve the look of the plot and keep practicing the workflow of working
+with `{targets}`.
 
-1. Open up the `R/functions.R` file and go to the `create_plot_distributions()`
-   function.
+The current plot is quite ugly. There are several things you could start to
+improve on. You can use these below ideas as a starting point:
 
-2. Change the theme to something else. You can see the different themes by
-   typing `ggplot2::theme_` in the Console and pressing Tab to see the options.
+- Use a nicer looking built-in theme. For example, any of the `theme_*()` ones
+  like `theme_classic()`.
+- Set custom x- and y-axis labels. For example, using `labs()`.
+- Add a figure caption to the plot by adding `#| fig-cap: "Your caption here"`
+  at the very top of the code chunk that has your `tar_read()` plot code in
+  `docs/report.qmd`.
+- Fix the names of the variables. For example, using `mutate()` with
+  `snakecase::to_sentence_case()` for a quick way of making variable names more
+  human-readable.
+- Add colour by setting the `fill` to `value` in `aes()`.
+- Use a different colour schema for the `fill`. For example, use
+  `scale_fill_viridis_d()` or search for built-in colour schemas within
+  `scale_fill_`.
+- Remove the legend since the variables are all only binary. For example, with
+  the `legend.position` option in `theme()`.
 
-3. Change the x- and y-axes labels to something more descriptive by using
-   `ggplot2::labs()`.
+As you update the code, remember to:
 
-4. Add a figure caption to the plot by adding `#| fig-cap: "Your caption here"`
-   at the very top of the code chunk that has your `tar_read()` plot code in
-   `docs/learning.qmd`.
+- Append the name of the package that the functions come from that are inside
+  your function using `::`.
+- Style the code using {{< var keybind.styler >}} to make sure it is formatted
+  correctly.
+- Use `use_package()` for any packages you used inside your function that is not
+  already in the `DESCRIPTION` file. Any package you add as a dependency that is
+  used inside your functions would be considered a build dependency.
+- Test your changes by sourcing the `R/functions.R` file with
+  {{< var keybind.source >}}, and then running
+  `create_plot_counts(targets::tar_read(cv_risk))` in the Console until the
+  output looks like you want it to look like.
+- Use `tar_outdated()` and `tar_visnetwork()` in the Console (or by using the
+  Command Palette {{< var keybind.palette >}}, then "targets outdated" or
+  "targets visual") to check the status.
+- Run `tar_make()` in the Console or with {{< var keybind.targets-make >}}.
+  Re-check for outdated targets and visualize the network again.
+- Check the updated HTML file to confirm that the plot has the improvements,
+  either by opening the HTML file in the browser or by re-rendering the Quarto
+  document with {{< var keybind.render >}}.
 
-5. Style using {{< var keybind.styler >}}.
+At the end, make sure to save `R/functions.R` and then open the Git interface
+and commit the changes you made to them with {{< var keybind.git >}}. Then push
+your changes up to GitHub.
 
-6. Run `tar_outdated()` and `tar_visnetwork()` in the Console (or by using the
-   Command Palette {{< var keybind.palette >}}, then "targets outdated" or
-   "targets visual"). What does it show?
-
-7. Run `tar_make()` in the Console or with {{< var keybind.targets-make >}}.
-   Re-check for outdated targets and visualize the network again.
-
-8. Check the updated HTML file to confirm that the table has the added
-   statistics, either by opening the HTML file in the browser or by re-rendering
-   the Quarto document with {{< var keybind.render >}}.
+::: {.callout-note collapse="true" appearance="minimal" title="**Click for the solution**. Only click if you are struggling or are out of time."}
+These are some potential changes you could make to the function to make it
+prettier.
 
 ```{r}
-#| label: extra-solution-modify-plot-distribution
-#| code-fold: true
-#| code-summary: >-
-#|   **Click for a potential solution**. Only click if you are struggling or are
-#|   out of time.
+#| label: solution-extra-modify-plot-distribution
+#| filename: "R/functions.R"
 
-# This has some potential changes.
-create_plot_distributions <- function(data) {
+create_plot_counts <- function(data) {
   data |>
-    ggplot2::ggplot(ggplot2::aes(x = value)) +
-    ggplot2::geom_histogram() +
-    ggplot2::facet_wrap(ggplot2::vars(metabolite), scales = "free") +
-    ggplot2::theme_classic() +
+    dplyr::select(tidyselect::where(is.logical)) |>
+    tidyr::pivot_longer(tidyselect::everything()) |>
+    dplyr::mutate(
+      name = snakecase::to_sentence_case(name)
+    ) |>
+    ggplot2::ggplot(ggplot2::aes(x = value, fill = value)) +
+    ggplot2::geom_bar() +
+    ggplot2::facet_wrap(ggplot2::vars(name)) +
+    ggplot2::scale_fill_viridis_d() +
+    ggplot2::theme_minimal() +
+    ggplot2::theme(legend.position = "none") +
     ggplot2::labs(
-      x = "Metabolite Value",
+      x = "Binary value",
       y = "Count"
     )
 }
 ```
 
-## Summary
+Test out the changes in the Console by running this command:
 
-- Build up targets piece by piece. Start at the end (e.g. the report) and work
-  backwards. Let `{targets}` save the pipeline output and store the results for
-  you, rather than keep them in your Git history.
+```{r}
+#| label: admin-test-pretty-figure
+#| include: false
+
+create_plot_counts(cv_risk)
+```
+
+```{r}
+#| label: solution-test-pretty-figure
+#| filename: "Console"
+#| eval: false
+
+create_plot_counts(targets::tar_read(cv_risk))
+```
+
+Using the `fig.cap` code chunk option would look like:
+
+````markdown
+```{{r}}
+#| label: fig-plot-counts
+#| fig-cap: "caption here"
+
+tar_read(plot_counts)
+```
+````
+:::
+
+## Summary
 
 - Aim to have each target do one thing and to use one function per target. This
   keeps things a bit easier for you to track and manage, and keeps the pipeline
   smaller and more manageable.
 
-- Within R Markdown / Quarto files, use `targets::tar_read()` to access saved
-  pipeline outputs. To include the Quarto in the pipeline, use `{tarchetypes}`
-  and the function `tar_quarto()`.
+- Build up functions to use within the targets to take as few input arguments as
+  possible and only output one thing.
+
+- Insert output, including figures and tables, generated from the pipeline in
+  Quarto files by using `tar_read()`.
 
 ## Survey
 

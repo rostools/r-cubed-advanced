@@ -767,6 +767,28 @@ The box for the `report` should now be connected to the `cv_risk` box. To end,
 let's commit the changes we've made to our project into the Git history with
 {{< var keybind.git >}} and push to GitHub.
 
+Returning to our diagram, we can fill in some more details as we've built up
+some pieces of it. Importantly, we know about using `targets::tar_read()` to
+read target output within our Quarto document.
+
+```{mermaid}
+%%| label: fig-start-end-done
+%%| fig-cap: Finished the start and (mostly) the end points of our targets
+%%|   pipeline.
+%%| fig-alt: Diagram showing start and end nodes as 'done' and adding
+%%|   `tar_read()` between the table and figure and the report.
+
+graph BT
+    data_file["data_file<br>'data/cv-risk.csv'"]:::done -->|"read_csv()"| cv_risk:::done
+    cv_risk -->|"create_table_descriptive_stats()"| table_descriptive_stats:::wip
+    cv_risk -->|"create_plot_counts()"| plot_counts:::wip
+    table_descriptive_stats -->|"tar_read()"| report:::wip
+    plot_counts -->|"tar_read()"| report:::wip
+
+    classDef done stroke-width:3px
+    classDef wip fill:#ffedd6
+```
+
 ## :book: Reading task: Fixing issues in the stored pipeline data
 
 **Time: \~10 minutes.**

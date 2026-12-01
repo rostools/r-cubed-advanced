@@ -1,0 +1,13 @@
+## :speech_balloon: Discussion activity: Recall and share what you’ve learned so far
+
+**Time: ~6 minutes.**
+
+A very effective way to learn is to recall and describe to someone else what
+you've learned. So before we start this session, take some time to think about
+what you've learned so far from this workshop.
+
+1. Take 1-2 minute and try to recall as much as you can about what you've done
+   over the last two days. Without looking at your notes or the other sections
+   of the website, try to remember things about importing and robust functions.
+2. Then, for 4-5 minutes, share with your neighbour what you remember and try to
+   describe it to each other. Maybe you will each remember different things.
