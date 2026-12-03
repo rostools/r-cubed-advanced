@@ -275,19 +275,6 @@ the file.
 
 Next, we'll commit those changes to the Git history with a descriptive message.
 
-```{r}
-#| label: purl-only-commit-desc
-#| eval: false
-#| echo: false
-#| purl: true
-
-usethis::use_git_ignore(".Rbuildignore")
-git_ci(
-  c("DESCRIPTION", ".gitignore"),
-  "Add packages as dependencies to project."
-)
-```
-
 ## Two types of dependencies: Build and workflow
 
 ::: {.callout-note appearance="minimal" collapse="true"}
@@ -379,16 +366,6 @@ that it is a workflow dependency. The second argument is `"suggests"`, like so:
 use_package("usethis", "suggests")
 ```
 
-```{r}
-#| label: purl-only-update-desc-with-usethis
-#| eval: false
-#| echo: false
-#| purl: true
-
-# Admin: Restart R session first.
-git_ci("DESCRIPTION", "Add usethis as a suggests dependency.")
-```
-
 ::: {.callout-tip appearance="default"}
 If you open the help file for `use_package()` you'll see that the second
 argument we used above is called `type`, and "Imports" is its default value. So,
@@ -415,15 +392,6 @@ dependency:
 #| filename: Console
 
 use_package("styler", "suggests")
-```
-
-```{r}
-#| label: purl-only-update-desc-with-styler
-#| eval: false
-#| echo: false
-#| purl: true
-
-git_ci("DESCRIPTION", "Add styler as a suggests dependency.")
 ```
 
 ::: {.callout-note collapse="true"}

@@ -38,10 +38,11 @@ The project setup can be done by either:
    to it using: `File -> Open Project` and navigating to the project location.
 
 ```{r}
-#| label: purl-only-run-prodigenr
+#| label: admin-run-prodigenr
 #| echo: false
 #| purl: true
 
+# For testing the pre-workshop tasks setup via using purl.
 prodigenr::setup_project("~/Desktop/AdvancedR3")
 usethis::local_project("~/Desktop/AdvancedR3")
 ```
@@ -56,14 +57,6 @@ finish the setup:
 
 # Create a `functions.R` file in the `R/` folder
 usethis::use_r("functions", open = FALSE)
-```
-
-```{r}
-#| label: purl-only-first-commit
-#| echo: false
-#| purl: true
-
-git_ci(".", "First commit.")
 ```
 
 Here we use the `{usethis}` package to help set things up. `{usethis}` is an
@@ -105,14 +98,6 @@ folder.
 
 r3::create_sandbox_qmd()
 r3::create_report_qmd()
-```
-
-```{r}
-#| label: purl-only-add-lesson-rmd
-#| echo: false
-#| purl: true
-
-git_ci(c("docs/sandbox.qmd", "docs/report.qmd"), "Add draft qmd files.")
 ```
 
 You'll use these two files throughout the workshop. The `sandbox.qmd` one is
