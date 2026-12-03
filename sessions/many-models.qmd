@@ -13,7 +13,6 @@ execute:
 
 source(here::here("R/functions.R"))
 extract_functions_from_qmd()
-source(here::here("R/project-functions.R"))
 library(tidyverse)
 lipidomics <- read_csv(here::here("data/lipidomics.csv")) |>
   clean()
