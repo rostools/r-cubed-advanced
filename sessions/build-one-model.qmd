@@ -69,7 +69,7 @@ more continuous or categorical/discrete variables. An example of one of the
 models would be, in mathematically notation:
 
 $$
-  outcome_death = score2_10y + age + gender + smoking + alcohol_use
+  outcome\_death = score2\_10y + age + gender + smoking + alcohol\_use
 $$
 
 From these questions, there are 2 predictor variables of interest and 2 outcome
