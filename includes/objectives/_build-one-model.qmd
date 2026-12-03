@@ -1,5 +1,6 @@
-1. Design a rough outline of an analysis workflow where data flows through
-   multiple functions to produce a desired output.
+1. Apply the "backward design"-driven approach to designing and planning a rough
+   outline of an analysis workflow where data flows through multiple functions
+   to produce a desired output.
 2. Apply functional programming concepts to run statistical analyses that fit
    within the `{targets}` pipeline framework, regardless of what statistical
    method is used.
