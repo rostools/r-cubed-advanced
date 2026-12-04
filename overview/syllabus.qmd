@@ -41,10 +41,10 @@ in order:
   in\ @sec-introduction
 - [Dependency management for smoother collaboration](/sessions/dependencies.qmd)
   in\ @sec-dependencies
-- [Creating automatic analysis pipelines](/sessions/pipelines-setup.qmd)
+- [Setting up automatic analysis pipelines](/sessions/pipelines-setup.qmd)
   in\ @sec-pipelines-setup
-- [Creating automatic analysis pipelines](/sessions/pipelines-outputs.qmd)
-  in\ @sec-pipelines-outputs
+- [Using the pipeline to build up research
+  output](/sessions/pipelines-outputs.qmd) in\ @sec-pipelines-outputs
 - [Design your analysis: Build up one model
   first](/sessions/build-one-model.qmd) in\ @sec-build-one-model
 - [Extend your analysis to run many models](/sessions/many-models.qmd)
