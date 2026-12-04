@@ -222,8 +222,14 @@ fit_model(cv_risk, outcome_death ~ score2_10y)
 Since we took the time to think of and design our potential `fit_model()`
 function and the flow of data through it, let's start building it up! Open up
 the `docs/sandbox.qmd` file and go to the bottom of the file. Create a new
-header called `## Building up one model` and below that make a code chunk with
-{{< var keybind.chunk >}}.
+header and code chunk {{< var keybind.chunk >}} at the bottom of the file:
+
+````markdown {filename="docs/sandbox.qmd"}
+## Building up one model
+
+```{{r}}
+```
+````
 
 We'll start with the two inputs. First, the `model` input. To make it a bit
 clearer that this will be our input and make it easier to convert over into a

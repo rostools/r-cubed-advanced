@@ -91,9 +91,15 @@ cv_risk <- tar_read(cv_risk)
 ```
 ````
 
-Then, below this code chunk, we'll create a new header called
-`## Making a table` as well as a new code chunk below that with
-{{< var keybind.chunk >}}.
+Then, below this code chunk, we'll create a new header at the bottom of the file
+and code chunk with {{< var keybind.chunk >}}.
+
+````markdown {filename="docs/sandbox.qmd"}
+## Making a table
+
+```{{r}}
+```
+````
 
 There are many different descriptive statistics we could use for the table, as
 well as different variables to include in it. Two commonly used descriptive
@@ -473,12 +479,19 @@ list(
 
 Style the file using {{< var keybind.styler >}}. Next we can add this to our
 `docs/report.qmd` file and create an actual table. Open the `docs/report.qmd`
-file and go to the bottom of the file. Create a new header called
-`## Results: Basic stats table` and add a new code chunk below it with
-{{< var keybind.chunk >}}. In this code chunk we need to add the output from the
-`{targets}` target using `tar_read()`. We also want to convert the data frame
-into a nice Markdown table using `knitr::kable()` with a `caption`. So the code
-chunk should look like:
+file and go to the bottom of the file. Create a new header at the bottom of the
+file and a new code chunk below it with {{< var keybind.chunk >}}.
+
+````markdown {filename="docs/report.qmd"}
+## Results: Basic stats table
+
+```{{r}}
+```
+````
+
+In this code chunk we need to add the output from the `{targets}` target using
+`tar_read()`. We also want to convert the data frame into a nice Markdown table
+using `knitr::kable()` with a `caption`. So the code chunk should look like:
 
 ```{r}
 #| label: basic-stats-table-in-qmd
@@ -591,9 +604,15 @@ and explaining what it does and why we're doing it.
 :::
 
 Next, we'll switch back to `docs/sandbox.qmd` and write the code to this plot of
-the counts of each binary variable. Create a new header called
-`## Plot of counts` and add a new code chunk below it with
-{{< var keybind.chunk >}}.
+the counts of each binary variable. Create a new header at the bottom of the
+file and a new code chunk below it with {{< var keybind.chunk >}}.
+
+````markdown {filename="docs/sandbox.qmd"}
+## Plot of counts
+
+```{{r}}
+```
+````
 
 We'll use `geom_bar()` for the bar chart. It requires only one column: the
 values of the variable. We can use `pivot_longer()` to get the data in long
