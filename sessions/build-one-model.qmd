@@ -53,20 +53,20 @@ use research questions given to you, rather than making your own. The research
 questions for this workshop are intentionally quite simple, but they allows us
 to showcase different coding approaches and challenges. The questions are:
 
-1. How well do either of the risk scores `score2_10y` or `ascvd_pce_10y`
-   estimate the risk of either `outcome_death` or `outcome_any_cv_event` on
-   their own (with no other variables in the model)?
-2. How well do either of these risk scores estimate the likelihood of the
-   outcome after including common characteristics such as `age`, `gender`,
-   `smoking`, and `alcohol_use` in the model?
+1. How strong is the effect of either risk score --- `score2_10y` or
+   `ascvd_pce_10y` --- on our two outcomes: `outcome_death` or
+   `outcome_any_cv_event`, not accounting for other predictors (i.e., with no
+   other variables in the model)?
+2. How strong is the effect of either risk score after conditioning on
+   demographic characteristics: `age`, `gender`, `smoking`, and `alcohol_use`?
 
 Based on these questions and given that the predictors (risk scores) are
 continuous while the outcomes are binary, you would use [binary logistic
 regression](https://en.wikipedia.org/wiki/Logistic_regression) models to answer
-these questions. Logistic regression models are used when the $y$ is a
-categorical/discrete variable (like our binary outcomes) and the $x$ is one or
-more continuous or categorical/discrete variables. An example of one of the
-models would be, in mathematically notation:
+these questions. Logistic regression models are used when the $y$ is a binary
+variable (like our yes/no questions) and the $x$ is one or more continuous or
+categorical/discrete variables. An example of one of the models would be, in
+mathematically notation:
 
 $$
   outcome\_death = score2\_10y + age + gender + smoking + alcohol\_use
