@@ -69,7 +69,8 @@ categorical/discrete variables. An example of one of the models would be, in
 mathematically notation:
 
 $$
-  outcome\_death = score2\_10y + age + gender + smoking + alcohol\_use
+  outcome\_death \sim Binomial(1, p_i) \\
+  logit(p_i) = score2\_10y + age + gender + smoking + alcohol\_use
 $$
 
 From these questions, there are 2 predictor variables of interest and 2 outcome
