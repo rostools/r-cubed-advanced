@@ -48,7 +48,7 @@ look.
 
 Right now, your initial project structure should look like this:
 
-```text
+```diff
 AdvancedR3
 ├── data/
 │   ├── cv-risk.csv
@@ -70,41 +70,43 @@ AdvancedR3
 └── TODO.md
 ```
 :::::
+::::: {.column width="5%"}
+:::::
 
 ::::: {.column width="45%"}
 ### Final project structure {.unnumbered}
 
 At the end of this workshop, it should look something like:
 
-```text
+```diff
 AdvancedR3
-├── _targets/
-│   ├── meta/
-│   │   └── meta
-│   ├── objects/
-│   ├── user/
-│   └── workspaces/
-├── data/
-│   ├── cv-risk.csv
-│   └── README.md
-├── data-raw/
-│   ├── README.md
-│   └── cv-risk.R
-├── docs/
-│   ├── _targets.yaml
-│   ├── README.md
-│   ├── sandbox.html
-│   ├── sandbox.qmd
-│   ├── report.html
-│   └── report.qmd
-├── R/
-│   ├── functions.R
-│   └── README.md
-├── .gitignore
-├── _targets.R
-├── DESCRIPTION
-├── AdvancedR3.Rproj
-└── README.md
++├── _targets/ <-- New
++│   ├── meta/
++│   │   └── meta
++│   ├── objects/
++│   ├── user/
++│   └── workspaces/
+ ├── data/
+ │   ├── cv-risk.csv
+ │   └── README.md
+ ├── data-raw/
+ │   ├── README.md
+ │   └── cv-risk.R
+ ├── docs/
++│   ├── _targets.yaml <-- New
+ │   ├── README.md
++│   ├── sandbox.html <-- New
+ │   ├── sandbox.qmd
++│   ├── report.html <-- New
+ │   └── report.qmd
+ ├── R/
+ │   ├── functions.R
+ │   └── README.md
+ ├── .gitignore
++├── _targets.R <-- New
+ ├── DESCRIPTION
+ ├── AdvancedR3.Rproj
+ └── README.md
 ```
 :::::
 :::
