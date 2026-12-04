@@ -70,6 +70,8 @@ AdvancedR3
 └── TODO.md
 ```
 :::::
+::::: {.column width="5%"}
+:::::
 
 ::::: {.column width="45%"}
 ### Final project structure {.unnumbered}
