@@ -97,8 +97,9 @@ Projects that use Git to track file changes.
 :::
 
 ::: {.callout-note appearance="default"}
-*A note to those who have or use work laptops with restrictive administrative
-privileges*: You may encounter problems installing software due to
+## Laptops with restrictive administrative privileges
+
+If you work on a laptop with restrictive administrative privileges, you may encounter problems installing software due to
 administrative reasons (e.g. you don't have permission to install things). Even
 if you have issues installing or updating the latest version of R or RStudio,
 you will likely be able to continue with the workshop as long as you have the
