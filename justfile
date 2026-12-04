@@ -15,12 +15,12 @@ list-todos:
   --exclude=copier.yaml \
   "TODO" .
 
-# Install or update the pre-commit hooks
+# Install or update the prek pre-commit hooks
 install-precommit:
-  # Install pre-commit hooks
-  uvx pre-commit install
-  uvx pre-commit run --all-files
-  uvx pre-commit autoupdate
+  # Install prek pre-commit hooks
+  prek install
+  prek run --all-files
+  prek update
 
 # Install workshop's package dependencies
 install-deps:
