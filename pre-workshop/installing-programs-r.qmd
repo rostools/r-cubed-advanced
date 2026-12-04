@@ -29,7 +29,7 @@ differences.
 
 ## MacOS
 
-1. [Install R](https://cloud.r-project.org/bin/macosx/): Any version above {{
+1. [Install R](https://cloud.r-project.org/bin/macosx/): Any version above
    {{< meta versions.r >}} should work for the workshop. If you have used R
    before, you can confirm the version by running `R.version.string` in the R
    Console. If you use [Homebrew](https://brew.sh/) (which we strongly recommend
