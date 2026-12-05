@@ -11,8 +11,7 @@ Release](https://img.shields.io/github/v/release/rostools/r-cubed-advanced.svg)]
 [![Build
 website](https://github.com/rostools/r-cubed-advanced/actions/workflows/build-website.yml/badge.svg)](https://github.com/rostools/r-cubed-advanced/actions/workflows/build-website.yml)
 [![Checks](https://github.com/rostools/r-cubed-advanced/actions/workflows/checks.yml/badge.svg)](https://github.com/rostools/r-cubed-advanced/actions/workflows/checks.yml)
-[![pre-commit.ci
-status](https://results.pre-commit.ci/badge/github/rostools/r-cubed-advanced/main.svg)](https://results.pre-commit.ci/latest/github/rostools/r-cubed-advanced/main)
+[![pre-commit](https://github.com/rostools/r-cubed-advanced/actions/workflows/autofix.yml/badge.svg)](https://github.com/rostools/r-cubed-advanced/actions/workflows/autofix.yml)
 [![lifecycle](https://lifecycle.r-lib.org/articles/figures/lifecycle-stable.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![Project Status: Active – The project has reached a stable, usable
 state and is being actively
