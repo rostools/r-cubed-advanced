@@ -97,5 +97,5 @@ extract_functions_from_qmd <- function() {
     ) |>
     purrr::compact() |>
     unlist() |>
-    readr::write_lines(here::here("R/project-functions.R"))
+    readr::write_lines(here::here("R/workshop-functions.R"))
 }
