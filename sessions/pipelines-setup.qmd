@@ -527,6 +527,8 @@ targets::tar_outdated()
 
 Or by using {{< var keybind.targets-outdated >}}.
 
+Whenever a target is outdated, it will be re-run automatically when you call `tar_make()`. So, this function is helpful to see, if you need to run your pipeline again to keep everything up to date.
+
 Now, let's actually load in the data as a target. We'll create a new
 `tar_target()` that reads in the data using `readr::read_csv()`, using the
 `file` target as input. In the `_targets.R` file at the `list()` section at the
