@@ -56,11 +56,11 @@ book:
   appendices:
     - appendix/social.qmd
     - appendix/for-teachers.qmd
-    - appendix/references.qmd
     - CHANGELOG.md
     - CONTRIBUTING.md
     - text: License
       href: LICENSE.md
+    - appendix/references.qmd
   page-footer:
     center:
       - text: "License: CC BY 4.0"
