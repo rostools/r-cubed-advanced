@@ -215,7 +215,7 @@ There are two main arguments for it: `name` and `command`. The way that
 object, so:
 
 ```r
-object_name <- function_in_command(input_arguments)
+object_name <- function_name(input_arguments)
 ```
 
 Is the same as:
@@ -223,7 +223,7 @@ Is the same as:
 ```r
 tar_target(
   name = object_name,
-  command = function_in_command(input_arguments)
+  command = function_name(input_arguments)
 )
 ```
 
