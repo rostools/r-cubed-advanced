@@ -425,7 +425,7 @@ to watch for changes to it.
 
 list(
   tar_target(
-    name = file,
+    name = data_file,
     command = "data/cv-risk.csv",
     format = "file"
   )
@@ -452,8 +452,8 @@ like:
 <!-- TODO: Update this output from targets -->
 
 ```text
-+ file dispatched
-✔ file completed [4ms, 24.28 kB]
++ data_file dispatched
+✔ data_file completed [4ms, 24.28 kB]
 ✔ ended pipeline [123ms, 1 completed, 0 skipped]
 ```
 
@@ -524,13 +524,13 @@ bottom, add another `tar_target()` that looks like:
 
 list(
   tar_target(
-    name = file,
+    name = data_file,
     command = "data/cv-risk.csv",
     format = "file"
   ),
   tar_target(
     name = cv_risk,
-    command = readr::read_csv(file, show_col_types = FALSE)
+    command = readr::read_csv(data_file, show_col_types = FALSE)
   )
 )
 ```
