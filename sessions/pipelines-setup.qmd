@@ -498,6 +498,15 @@ If this is your first time visualizing a targets pipeline, you might be prompted
 We can also use {{< var keybind.targets-vis >}}, which is what we will use for
 the rest of the workflow rather than the Console command.
 
+The visualisation includes a legend that explains two things:
+
+1. **Up to date**: The target has been run, and nothing it depends on has
+   changed since. Running the pipeline again won't change it.
+2. **Regular target**: A target that you defined in your pipeline with
+   `tar_target()`.
+
+Besides targets, the visualisation can also show "global objects". These are objects that your pipeline uses but are defined outside of it, like functions or variables. `{targets}` tracks these objects too. If you change a global object, any targets that depend on it become outdated and will be updated the next time you run your pipeline.
+
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
 
