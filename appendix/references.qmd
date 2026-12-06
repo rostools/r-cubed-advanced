@@ -1,9 +1,9 @@
 ---
 nocite: |
-  @*
+  @Trisovic2022, @Seibold2021, @Laurinavichyute2021, @Samuel2024, @CSD2026,
+  @R-tidyverse, @R-dplyr, @R-ggplot2, @R-tidyr, @R-gitcreds, @R-fs, @R-here,
+  @R-targets, @R-readr, @R-pak, @R-knitr, @R-quarto, @R-tarchetypes, @R-purrr,
+  @R-styler, @R-stringr, @R-snakecase, @R-tidyselect, @R-usethis
 ---
 
-# References {.unnumbered}
-
-::: {#refs}
-:::
+# References
