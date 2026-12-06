@@ -10,7 +10,7 @@ library(targets)
 cv_risk <- read_csv(here::here("data/cv-risk.csv"))
 ```
 
-When doing analyses on data, you have probably experienced (many) times where
+When doing data analyses, you have probably experienced (many) times where
 you have to re-run some analyses and have forgotten the order that code should
 run or which parts you need to re-run in order to update the results. Things can
 get confusing quickly, even in relatively simple projects. This becomes even
