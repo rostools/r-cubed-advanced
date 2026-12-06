@@ -226,6 +226,13 @@ fit_model(cv_risk, outcome_death ~ score2_10y)
 
 ## Building up our designed function: Data preprocessing
 
+By the time we get to using statistical methods to answer our research
+questions, the only data processing we should be doing is to transform the data
+for the models, not any more data cleaning. That's why we are using a cleaned
+dataset for this workshop, as the [intermediate
+workshop](https://r-cubed-intermediate.rostools.org) was where we covered data
+cleaning already.
+
 Since we took the time to think of and design our potential `fit_model()`
 function and the flow of data through it, let's start building it up! Open up
 the `docs/sandbox.qmd` file and go to the bottom of the file. Create a new
