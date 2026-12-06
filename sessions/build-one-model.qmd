@@ -392,8 +392,10 @@ plotting, how will we know what each row means? Let's add some information about
 the model formula as a new character column. We can do this using `mutate()`
 after `tidy()`. We'll use `.before` to put this new column at the start of the
 tibble. Because the `model` is the special "formula" object, we have to use
-`format()` to tell R to convert it into a character so that it can be added to
-the tibble.
+`deparse()` to tell R to convert it into a character so that it can be added to
+the tibble. Unfortunately, `deparse()` also wraps the formula to 60 characters,
+which is too short for some of our models. We can use the `width.cutoff`
+argument to fix that.
 
 ```{r}
 #| label: add-model-formula-results
@@ -401,7 +403,7 @@ the tibble.
 
 fitted_model |>
   broom::tidy(exponentiate = TRUE) |>
-  mutate(model = format(model), .before = everything())
+  mutate(model = deparse(model, width.cutoff = 200), .before = everything())
 ```
 
 Much better! We now have the model formula included in the results, which will
@@ -483,7 +485,7 @@ fit_model <- function(data, model) {
   fitted_model |>
     broom::tidy(exponentiate = TRUE) |>
     dplyr::mutate(
-      model = format(model),
+      model = deparse(model, width.cutoff = 200),
       .before = tidyselect::everything()
     )
 }
