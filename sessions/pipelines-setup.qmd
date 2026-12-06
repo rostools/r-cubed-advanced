@@ -65,25 +65,23 @@ the analysis project progresses.
 
 A pipeline can be any process where the steps between a start and an end point
 are clearly and explicitly defined. These distinct steps could be fully manual
-(needing a human present) or automated by a robot or computer, or be a mix of
-manual and automated. For example, in car factories, the pipeline from the input
-raw materials to the final vehicle is very well defined and implemented, with a
-mix of automated and manual steps along the pipeline.
+(needing a human present) or automated by a robot or computer, or be a mix of the two. For example, in car factories, the pipeline from the input
+raw materials to the final vehicle is very well defined and implemented with a
+mix of automated and manual steps.
 
 In research, especially around data collection and analysis, you may often hear
 or read about "pipelines". Unfortunately, when more closely examined, they often
 are vague or poorly described. Instead, they are usually better described as
-general workflows rather than precise pipelines. This disconnect in the correct
-use of terms comes largely from lack of awareness or expertise in the area, in
+general workflows rather than precise pipelines. This disconnect comes largely from lack of awareness or expertise in the area, in
 particular when it comes to descriptions of computational pipelines. There are
 many systemic reasons for this lack of awareness and expertise, which have
-already been (briefly) mentioned in the syllabus and introduction session.
+already been mentioned in the syllabus and introduction session.
 
 In computational environments, a pipeline is a set of data processing steps
 connected in a series with a specific order; the output of one step is the input
 to the next. The pipeline is also written in a programming language that
-provides explicit instructions in the computer. For computational pipelines,
-there should realistically be no human intervention from raw input to finished
+provides explicit instructions to the computer. For computational pipelines,
+there should ideally be no human intervention from raw input to finished
 product when the pipeline has been built. The entire process should be
 computationally *reproducible*.
 
@@ -94,11 +92,11 @@ of manual, interactive steps involved that may or may not need to be explicitly
 stated and included in the analysis plan and pipeline.
 
 But for the final paper with the results, you generally have some basic first
-ideas of what you'll need or want for the paper. And when working on projects,
+ideas of what you'll need or want for the paper. And when working on such projects,
 it's good practice to follow the principle "start at the end and work
 backwards." This means to think about and design what your final product will be
 and what it (generally) will contain. In research products like papers, you
-usually have several tables and figures in the paper. Those are "sub-products"
+usually have several tables and figures in the paper. Those can be thought of as "sub-products"
 of the main "product". So let's list a few "sub-products" (that we'll just call
 "products") that you almost always have in a research paper:
 
@@ -107,9 +105,8 @@ of the main "product". So let's list a few "sub-products" (that we'll just call
    group). Usually this is a "table 1" in the paper.
 2. One or more figures showing some basic distributions or charts of the main
    variables of interest, such boxplots or scatterplots of the outcomes with the
-   predictors. Like with the table above, this is usually "figure 1" or a
-   similar early figure in the paper.
-3. Lastly, the paper with the above table and figure included.
+   predictors. This is usually "figure 1" or another early figure in the paper.
+3. Lastly, the paper, i.e., the text, with the above table and figure included.
 
 Let's break this down visually in @fig-pipeline-schematic:
 
@@ -128,7 +125,9 @@ graph TB
 
 Here, there are three distinct "products" that you (might) want to create from
 your data. Each "flow" from data to the desired product has specific actions
-that need to happen. Now that you've seen how it is conceptually drawn out, you
+that need to happen.
+
+Now that you've seen how it is conceptually drawn out, you
 have some initial tasks to work towards in your pipeline. In this session, we
 will setup up and design the pipeline so that we can eventually build up the
 actions piece-by-piece to go from data to final product.
@@ -141,8 +140,7 @@ There are a few packages that help build pipelines in R, but the most commonly
 used, well-designed, and maintained one is called `{targets}`. This package
 allows you to explicitly set "targets" (objects like the table or figure) you
 want to create as part of the pipeline. `{targets}` will then track all your
-targets for you and tracks which output a target is input to another target as
-well as which target need to be updated when you make changes to your pipeline.
+targets for you and track how they are connected (i.e., which target output is input to another target and which target need to be updated when you make changes to your pipeline).
 
 ::: {.callout-note collapse="true"}
 ## :teacher: Instructor note
@@ -241,8 +239,8 @@ source("R/2-basic-statistics.R")
 source("R/3-create-plots.R")
 ```
 
-Where it will run each of these R scripts in a specific order. Meanwhile, in a
-function-oriented workflow, it might look more like:
+This runs each of the R scripts in a specific order. Meanwhile, in a
+function-oriented workflow, the "main" R file might look like:
 
 ```r
 source("R/functions.R")
@@ -252,9 +250,8 @@ basic_stats <- calculate_basic_statistics(processed_data)
 simple_plot <- create_plot(processed_data)
 ```
 
-With the function-oriented workflow, each function takes an input and contains
-all the code to create one result as its output. This could be, for instance, a
-figure in a paper.
+In the function-oriented workflow, each function takes an input and contains
+all the code to create one result as its output. For example, the `create_plot()` function above, takes the processed data and outputs a simple plot from it.
 
 If you've taken the [intermediate R
 workshop](https://r-cubed-intermediate.rostools.org/), you'll notice that this
@@ -296,8 +293,8 @@ list(
 )
 ```
 
-So, each `tar_target()` is a step in the pipeline. The `command` is the function
-call, while the `name` is the name of the output of the function call.
+So, each `tar_target()` is a step in the pipeline. The `name` is the name of the output or object of the function call, while the `command` is the function
+call itself.
 
 In order for `{targets}` to effectively track, or "watch", changes to a file, we
 have to tell it that a target is a file by using the `format = "file"` argument.
@@ -343,9 +340,9 @@ diagrams that explicitly show the steps (the functions) that transform one
 object to another.
 :::
 
-Now that we've conceptually read through how `{targets}` works, let's take a big
-step back and first graphically design our own pipeline. As we covered in
-@fig-pipeline-schematic, we had three "products" that we wanted to create.
+Now that we've conceptually read about how `{targets}` works, let's take a big
+step back and first graphically design our own pipeline. As we saw in
+@fig-pipeline-schematic, we will build a pipeline with three "products":
 
 1. A table of basic descriptive statistics, which we'll call
    `table_descriptive_stats`.
@@ -406,7 +403,7 @@ graph BT
 This is our starting point for building up the pipeline. When we get to adding
 analysis products, you'll get a chance to brainstorm a design for adding new
 analysis products to the pipeline. In this session, we'll add the final `report`
-product and reading in the `cv_risk` data into the targets pipeline as well as
+product and read in the `cv_risk` data into the targets pipeline as well as
 loading the data in the `docs/report.qmd` file.
 
 ## Building up our first target
@@ -470,7 +467,7 @@ all the files inside, as they don't need to be tracked. While `{targets}`
 recommends committing `_targets/meta/meta` into the Git history, in the context
 of this workshop, we will tell Git to ignore it. That's because it can lead to
 some confusion about what it contains and how to use it when working with
-others. So let's use `use_git_ignore()` to ignore it.
+others. So let's use `use_git_ignore()` from the `usethis` package to ignore it.
 
 ```{r}
 #| label: git-ignore-targets-meta
@@ -502,7 +499,7 @@ Walkthrough and explain the visualisation. Take your time moving things around,
 zooming in and out, and clicking around.
 :::
 
-If you want to check which targets are outdated, we use:
+If you want to check which targets are outdated, i.e., they will be updated the next time you run the pipeline, we use:
 
 ```{r}
 #| label: outdated-targets
@@ -601,10 +598,9 @@ history with {{< var keybind.git >}}. Then push the changes to GitHub.
 
 ## Adding Quarto as a target
 
-Let's create the "end" of the pipeline first. But, how do we add a Quarto file
-as a target? If we try to look through the `{targets}` documentation, we won't
-find anything specific for Quarto files. However, there is a helper package
-called `{tarchetypes}` that contains functions that make it easier to add
+Now, let's create the "end product": the report. But, how do we add a Quarto file
+as a target? If we try to look through the `{targets}` documentation, we'll find a reference to a helper package
+called `{tarchetypes}`. `{tarchetypes}` contains functions that make it easier to add
 specific types of files as targets, including Quarto files.
 
 Open up the `_targets.R` file. You can see at the top of the `_targets.R` file
@@ -619,7 +615,7 @@ library(tarchetypes)
 
 We don't have the `{tarchetypes}` package installed yet, so let's install it by
 going to the Console and using `use_package("tarchetypes")`. Because it is a
-required package for our targets pipeline, it would be considered a build
+required package for our targets pipeline, we consider it a build
 dependency.
 
 ```{r}
@@ -652,8 +648,8 @@ list(
 ```
 
 Let's run `targets::tar_make()` with {{< var keybind.targets-make >}} to build
-the Quarto document. However, we will probably get an error because we haven't
-installed the `{quarto}` R package yet.
+the Quarto document. However, if you haven't installed the `{quarto}` R package yet,
+you will get an error.
 
 <!-- TODO: Confirm error message -->
 
@@ -801,9 +797,9 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
 
 `tar_invalidate()`
 
-:   This removes the metadata on the target in the pipeline, but doesn't remove
-    the object itself (which `tar_delete()` does). This will tell `{targets}`
-    that the target is out of date, since it has been removed, even though the
+:   This removes the metadata of the targets in the pipeline (in `_targets/meta/meta`), but it doesn't remove
+    the object itself (kept in `_targets/objects/`). This will tell `{targets}`
+    that the target is out of date, since its metadata has been removed, even though the
     data object itself isn't present. You can use this like you would
     `select()`, by naming the objects directly or using the `{tidyselect}`
     helpers. For example, `tar_invalidate(everything())` will remove all
@@ -814,11 +810,11 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
 `tar_delete()`
 
 :   This deletes the stored objects (e.g. the `cv_risk` object) inside
-    `_targets/`, but does not delete the record in the pipeline. So `{targets}`
+    `_targets/objects/`, but does not delete the record in the pipeline's metadata. So `{targets}`
     will see that the pipeline doesn't need to be rebuilt. This is useful if you
     want to remove some data because it takes up a lot of space, or, in the case
     of GDPR and privacy rules, you don't want to store any sensitive personal
-    health data in your project. Use it like `tar_invalidate()`, with functions
+    health data in your project. Like `tar_invalidate()`, you can use it with functions
     like `everything()` or `starts_with()`. For example,
     `tar_delete(everything())` will delete all stored objects in `_targets/` and
     `tar_delete(starts_with("data_"))` will delete all stored objects that start
@@ -845,19 +841,18 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
   analysis pipeline and track your pipeline "targets".
 
 - Build up targets piece by piece. Let `{targets}` save the pipeline output and
-  store the results for you, rather than keep them in your Git history.
+  store the results for you, rather than keeping them in your Git history.
 
 - List individual "pipeline targets" using `tar_target()` within the
   `_targets.R` file and run them with `targets::tar_make()`.
 
-- Visualize target items in your pipeline with `targets::tar_visnetwork()` or
+- Visualize target items in your pipeline with `targets::tar_visnetwork()` and
   list outdated items with `targets::tar_outdated()`.
 
 - Use `targets::tar_read()` to access saved pipeline outputs, whether in the
   Console or in Quarto documents pipeline outputs.
 
-- Include Quarto documents in the pipeline by using `{tarchetypes}` and the
-  function `tar_quarto()`.
+- Include Quarto documents in the pipeline by using `{tarchetypes}` and `tar_quarto()`.
 
 ## Survey
 
