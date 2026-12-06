@@ -40,7 +40,7 @@ This function creates a new folder called `data-raw/` in your project (if it
 didn't exist already) and creates an R script called `cv-risk.R` in that folder.
 The R script should have opened up for you, otherwise, go into the `data-raw/`
 folder and open up the new `nmr-omics.R` script. The first thing to do is
-**delete all the code in the script**. Than, copy and paste the code below into
+**delete all the code in the script**. Then, copy and paste the code below into
 the script. You can run the lines one at a time and see what they do on your own
 or `source()` the file all at once. The comments provided give guidance on what
 the code is doing and why.
