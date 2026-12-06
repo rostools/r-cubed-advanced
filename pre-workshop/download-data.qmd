@@ -240,3 +240,5 @@ gert::git_commit("Download and save data")
 ```
 
 {{< include /includes/_code-appendix.qmd >}}
+
+## References
