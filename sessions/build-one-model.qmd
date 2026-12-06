@@ -73,6 +73,12 @@ $$
   logit(p_i) = score2\_10y + age + gender + smoking + alcohol\_use
 $$
 
+Or in R's formula notation:
+
+$$
+  outcome\_death = score2\_10y + age + gender + smoking + alcohol\_use
+$$
+
 From these questions, there are 2 predictor variables of interest and 2 outcome
 variables, which would be 4 models total to answer the first question. For the
 second question, there are 2 additional models for each of the previous models
