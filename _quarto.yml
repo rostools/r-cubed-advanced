@@ -10,8 +10,6 @@ project:
 book:
   title: "Advanced Reproducible Research in R"
   subtitle: "A workshop on creating collaborative and automated analysis pipelines"
-  cover-image: "images/cover.svg"
-  cover-image-alt: "Three people working together to brainstorm, design, and develop a project."
   author:
     - name: Luke William Johnston
       affiliation: "Steno Diabetes Center Aarhus"
@@ -82,7 +80,7 @@ format:
   #   margin:
   #     x: 2cm
   #     y: 2cm
-  #
+
 metadata-files:
   - _metadata.yml
 
