@@ -267,8 +267,8 @@ the end of `_targets.R` would like this:
 #| eval: false
 
 list(
-  # This part is special, as it tells targets that the
-  # character string is a file path.
+  # Notice here that a target that defines a file includes a third argument
+  # `format`, which will be explained momentarily.
   tar_target(
     name = data_file,
     command = "file/path/data.csv",
