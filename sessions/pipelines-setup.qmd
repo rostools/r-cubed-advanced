@@ -159,7 +159,7 @@ First, we need to install and add `{targets}` to our dependencies. Since
 #| eval: false
 #| filename: Console
 
-use_package("targets")
+usethis::use_package("targets")
 ```
 
 Now that it's added as a dependency, let's set up our project to start using
@@ -474,7 +474,7 @@ others. So let's use `use_git_ignore()` from the `usethis` package to ignore it.
 #| eval: false
 #| filename: Console
 
-use_git_ignore("_targets/meta/meta")
+usethis::use_git_ignore("_targets/meta/meta")
 ```
 
 We can visualize our pipeline now too! This can be useful as you add more and
@@ -662,7 +662,7 @@ is a build dependency.
 #| eval: false
 #| filename: Console
 
-use_package("quarto")
+usethis::use_package("quarto")
 ```
 
 Let's build the pipeline with {{< var keybind.targets-make >}} again. It should
@@ -740,7 +740,7 @@ to ignore them.
 #| filename: Console
 #| eval: false
 
-use_git_ignore("_targets.yaml")
+usethis::use_git_ignore("_targets.yaml")
 ```
 
 We also have several files that are created that we don't need to track, like
@@ -754,8 +754,8 @@ too. We can use `*` to tell `.gitignore` to ignore all folders that end with
 #| filename: Console
 #| eval: false
 
-use_git_ignore("*_files")
-use_git_ignore("*.html")
+usethis::use_git_ignore("*_files")
+usethis::use_git_ignore("*.html")
 ```
 
 Great! Let's check the visualization again with {{< var keybind.targets-vis >}}.
