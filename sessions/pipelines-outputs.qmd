@@ -345,7 +345,7 @@ use_package("tidyselect")
 
 {{< text_snippet sticky_up >}}
 
-## :technologist: Extra exercise: Make the table prettier
+## :technologist: Extra exercise: Make the table prettier {#sec-extra-exercise-desc-table-pretty}
 
 **Time: \~5-15 minutes.**
 
@@ -411,9 +411,10 @@ create_table_descriptive_stats <- function(data) {
     tidyr::pivot_longer(tidyselect::everything()) |>
     dplyr::group_by(name) |>
     dplyr::summarise(dplyr::across(value, list(mean = mean, sd = sd))) |>
-    # dplyr::mutate(name = name |>
-    #   stringr::str_replace_all("_", " ")
-    # ) |>
+    dplyr::mutate(
+      name = name |>
+        stringr::str_replace_all("_", " ")
+    ) |>
     # Round all number columns to one digit.
     dplyr::mutate(dplyr::across(
       tidyselect::where(is.numeric),
@@ -444,8 +445,8 @@ create_table_descriptive_stats(cv_risk)
 create_table_descriptive_stats(targets::tar_read(cv_risk))
 ```
 
-If you use the `{glue}` package, add it to the dependencies in the `DESCRIPTION`
-file:
+If you used the `{glue}` or `{stringr}` package, add it to the dependencies in
+the `DESCRIPTION` file:
 
 ```{r}
 #| label: solution-add-glue-deps
@@ -453,6 +454,7 @@ file:
 #| filename: Console
 
 use_package("glue")
+use_package("stringr")
 ```
 :::
 
@@ -491,7 +493,19 @@ file and a new code chunk below it with {{< var keybind.chunk >}}.
 
 In this code chunk we need to add the output from the `{targets}` target using
 `tar_read()`. We also want to convert the data frame into a nice Markdown table
-using `knitr::kable()` with a `caption`. So the code chunk should look like:
+using `knitr::kable()`. We can use Quarto's `tbl-cap` to create a caption along
+with using `label: tbl-` to add a table number. So the code chunk should look
+like:
+
+````markdown {filename="docs/report.qmd"}
+```{{r}}
+#| label: fig-basic-stats
+#| tbl-cap: "Basic descriptive statistics on variables in the CV risk dataset."
+
+```
+````
+
+Then inside the code chunk:
 
 ```{r}
 #| label: basic-stats-table-in-qmd
@@ -499,20 +513,17 @@ using `knitr::kable()` with a `caption`. So the code chunk should look like:
 #| filename: "docs/report.qmd"
 
 tar_read(table_descriptive_stats) |>
-  knitr::kable(
-    caption = "Basic descriptive statistics on variables in the CV risk dataset."
-  )
+  knitr::kable()
 ```
 
 ```{r}
-#| label: admin-basic-stats-table-in-qmd
+#| label: tbl-basic-stats-table-in-qmd
 #| echo: false
+#| tbl-cap: "Basic descriptive statistics on variables in the CV risk dataset."
 
 cv_risk |>
   create_table_descriptive_stats() |>
-  knitr::kable(
-    caption = "Basic descriptive statistics on variables in the CV risk dataset."
-  )
+  knitr::kable()
 ```
 
 Since we used `{knitr}` in `docs/report.qmd`, we need to add it as a build
