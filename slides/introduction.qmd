@@ -27,16 +27,17 @@ Relate to UK Biobank project: <https://github.com/steno-aarhus/ukbAid>
 
 ## But also from larger trends in research and society {.center}
 
-### Like reproducibility, "AI", and team science
+Like reproducibility, "AI", and team science
 
 ::: notes
 Ask who knows what reproducibility is and could explain it.
 :::
 
-## Very low reproducibility in most of science {.smaller}
+## Still very low reproducibility in most of science {.smaller}
 
 ::: {layout-ncol="2"}
 ```{r}
+#| label: repro-figure-1
 #| echo: false
 #| fig-height: 6
 
@@ -68,6 +69,7 @@ ggplot(search, aes(y = item, x = value, label = value)) +
 ```
 
 ```{r}
+#| label: repro-figure-2
 #| echo: false
 #| fig-height: 6
 
@@ -93,17 +95,13 @@ ggplot(repro_results, aes(y = item, x = value, label = percent)) +
 From searching PubMed Central for all articles with search term: "(ipynb OR
 jupyter OR ipython) AND github". From @Samuel2024.
 
-## Researchers don't know how to collaborate effectively {.center}
+## Academia doesn't encourage building and improving effective collaboration {.center}
 
-We don't get training in it, nor do we get much practice in it
+We don't know how to collaborate effectively. No training, little practice.
 
 ::: notes
 You do your PhD alone, you get grants as a postdoc for yourself, etc.
-:::
 
-## Academia doesn't encourage building and improving effective collaboration {.center}
-
-::: notes
 Getting grants means getting publications, getting publications means being
 involved in lots of project, being involved in lots of projects means
 contributing mainly through comments or feedback or meetings (since you only
@@ -115,7 +113,7 @@ It's a vicious cycle.
 
 ## One direct way to collaborate is working on shared code for a project {.center}
 
-## Reading *others'* code is necessary to improve as an experienced coder {.smaller}
+## Reading *others'* code is necessary to improve as an experienced coder {.smaller .center}
 
 - You aren't reading others' code if:
 
@@ -123,34 +121,22 @@ It's a vicious cycle.
   - you aren't doing code reviews with colleagues
   - researcher's don't share their code
 
-. . .
-
-- If *we all* aren't reading others' code, *we all* aren't improving
-
-## As you get more advanced, you learn that more coding isn't a good thing {.center}
+## As you gain experience, you'll learn that more coding isn't a good thing {.center}
 
 Research "product" is an *asset*, but *code* is a *liability*
 
 ::: notes
-As you get more advanced in coding and analysis, you actually spend less time
-coding and more time thinking about the analysis, the design of the analysis and
-the code, and the overall flow of things. You start learning that, while your
-finished analysis is an *asset*, the more lines of code you have for it is a
-*liability*. You want your code to be as simple and minimal as possible, while
-still doing what you need it to do.
-:::
-
-## With "AI" tools, generating (or "vibing") lots of code is easy... but... {.center}
-
-## Problem: If you aren't experienced in code, how can you assess it? {.center}
-
-::: notes
-Problem with AI tools, it predicts the average next items. Key word, average. Do
-you want to go for average? Is average code even good? There's a lot of shit
-code in the world, that, the AI has been trained on.
+As you get more advanced in coding and analysis, you should be spending less
+time coding and more time thinking about the analysis, the design of the
+analysis and the code, and the overall flow of things. You'll start learning
+that, while your finished analysis is an *asset*, the more lines of code you
+have for it is a *liability*. You want your code to be as simple and minimal as
+possible, while still doing what you need it to do.
 :::
 
 ## More code = means more reading, maintenance, and hidden bugs {.center}
+
+## ...You'll also learn, coding was never actually the hard part {.center}
 
 ## Designing the analysis and code becomes even more important {.center}
 
@@ -167,7 +153,7 @@ incredibly hard.
 
 - Better at communicating intent
 
-- Does more, with less
+- To do more work, with less
 
 ::: notes
 You can do a lot with surprisingly little code if you design it well. That's
@@ -201,8 +187,8 @@ thinking first, then design, then code.
 - All material is online (and [openly
   licensed](https://r-cubed-advanced.rostools.org/LICENSE.html))
 - Less about coding, more about:
-  - Connecting and collaborating with others
   - Thinking about designing first, coding second
+  - Connecting and collaborating with others
 :::::
 
 ::::: {.column width="50%"}
