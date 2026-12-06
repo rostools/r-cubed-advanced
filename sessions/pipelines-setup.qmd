@@ -489,6 +489,12 @@ automatically):
 targets::tar_visnetwork()
 ```
 
+::: callout-note
+
+If this is your first time visualizing a targets pipeline, you might be prompted to install the `visNetwork` package. You can say yes to that.
+
+:::
+
 We can also use {{< var keybind.targets-vis >}}, which is what we will use for
 the rest of the workflow rather than the Console command.
 
