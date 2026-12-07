@@ -651,7 +651,7 @@ required package for our targets pipeline, we consider it a build dependency.
 #| eval: false
 #| filename: Console
 
-use_package("tarchetypes")
+usethis::use_package("tarchetypes")
 ```
 
 Now, let's go back to the `_targets.R` file and go to the bottom of the file
