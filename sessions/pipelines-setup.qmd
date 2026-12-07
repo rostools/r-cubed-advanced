@@ -163,7 +163,7 @@ First, we need to install and add `{targets}` to our dependencies. Since
 #| eval: false
 #| filename: Console
 
-usethis::use_package("targets")
+use_package("targets")
 ```
 
 Now that it's added as a dependency, let's set up our project to start using
@@ -273,7 +273,7 @@ the end of `_targets.R` would like this:
 
 list(
   # Notice here that a target that defines a file includes a third argument
-  # `format`, which will be explained momentarily.
+  # `format`, which will be explained shortly.
   tar_target(
     name = data_file,
     command = "file/path/data.csv",
@@ -481,7 +481,7 @@ it.
 #| eval: false
 #| filename: Console
 
-usethis::use_git_ignore("_targets/meta/meta")
+use_git_ignore("_targets/meta/meta")
 ```
 
 We can visualize our pipeline now too! This can be useful as you add more and
@@ -654,7 +654,7 @@ it a build dependency.
 #| eval: false
 #| filename: Console
 
-usethis::use_package("tarchetypes")
+use_package("tarchetypes")
 ```
 
 Now, let's go back to the `_targets.R` file and go to the bottom of the file
@@ -693,7 +693,7 @@ is a build dependency.
 #| eval: false
 #| filename: Console
 
-usethis::use_package("quarto")
+use_package("quarto")
 ```
 
 Let's build the pipeline with {{< var keybind.targets-make >}} again. It should
@@ -771,7 +771,7 @@ to ignore them.
 #| filename: Console
 #| eval: false
 
-usethis::use_git_ignore("_targets.yaml")
+use_git_ignore("_targets.yaml")
 ```
 
 We also have several files that are created that we don't need to track, like
@@ -785,8 +785,8 @@ too. We can use `*` to tell `.gitignore` to ignore all folders that end with
 #| filename: Console
 #| eval: false
 
-usethis::use_git_ignore("*_files")
-usethis::use_git_ignore("*.html")
+use_git_ignore("*_files")
+use_git_ignore("*.html")
 ```
 
 Great! Let's check the visualization again with {{< var keybind.targets-vis >}}.
