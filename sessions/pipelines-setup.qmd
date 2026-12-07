@@ -463,7 +463,7 @@ like:
 ✔ ended pipeline [123ms, 1 completed, 0 skipped]
 ```
 
-This tells us that the target called `file` has been run. Since we only have one
+This tells us that the target called `data_file` has been run. Since we only have one
 target, that's all that `{targets}` could run.
 
 We also see that a new folder has been created called `_targets/`. Inside this
@@ -543,7 +543,7 @@ pipeline again to keep everything up to date.
 
 Now, let's actually load in the data as a target. We'll create a new
 `tar_target()` that reads in the data using `readr::read_csv()`, using the
-`file` target as input. In the `_targets.R` file at the `list()` section at the
+`data_file` target as input. In the `_targets.R` file at the `list()` section at the
 bottom, add another `tar_target()` that looks like:
 
 ```{r}
@@ -584,7 +584,7 @@ We use `show_col_types = FALSE` to suppress the message explaining which columns
 
 After it runs, check the visualization of it with
 {{< var keybind.targets-vis >}}. You can now see that there are two targets,
-with an arrow from `file` to `cv_risk`.
+with an arrow from `data_file` to `cv_risk`.
 
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
