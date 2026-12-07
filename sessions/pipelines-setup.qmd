@@ -753,7 +753,7 @@ graph BT
 Sometimes you need to start from the beginning and clean everything up because
 there's an issue that you can't seem to fix. In this case, `{targets}` has a few
 functions to help out. Here are four that you can use to delete stuff (also
-[described on the targets
+[described in the targets
 book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-data-files)):
 
 `tar_invalidate()`
