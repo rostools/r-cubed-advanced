@@ -591,17 +591,11 @@ This works for any target, including the tables and figures we'll make later.
 Before continuing, style `_targets.R` with {{< var keybind.styler >}}, commit
 the changes to the Git history with {{< var keybind.git >}}, and push to GitHub.
 
-## Adding Quarto as a target
+## Adding a Quarto target
 
-Now, let's create the "end product": the report. But, how do we add a Quarto
-file as a target? If we try to look through the `{targets}` documentation, we'll
-find a reference to a helper package called `{tarchetypes}`. `{tarchetypes}`
-contains functions that make it easier to add specific types of files as
-targets, including Quarto files.
-
-Open up the `_targets.R` file. You can see at the top of the `_targets.R` file
-that there is a commented out line for loading the `{tarchetypes}` package. So
-let's uncomment that line so that it looks like this now:
+Now, we'll add an initial version of our "end product": the report. To add the report, which will be a Quarto document, as a target, we need to use the `{tarchetypes}` package, a companion package with
+helpers for specific file types like Quarto. Uncomment its `library()` line at
+the top of `_targets.R` like so:
 
 ```r {filename="_targets.R"}
 # Load packages required to define the pipeline:
@@ -609,10 +603,7 @@ library(targets)
 library(tarchetypes)
 ```
 
-We don't have the `{tarchetypes}` package installed yet, so let's install it by
-going to the Console and using `use_package("tarchetypes")` from the `{usethis}`
-package. Because it is a required package for our targets pipeline, we consider
-it a build dependency.
+Add `{tarchetypes}` as a build dependency, as we've done previously:
 
 ```{r}
 #| label: tarchetypes-deps
@@ -622,12 +613,10 @@ it a build dependency.
 use_package("tarchetypes")
 ```
 
-Now, let's go back to the `_targets.R` file and go to the bottom of the file
-with the `list()` of `tar_target()` items. We will now add the new item for
-rendering the Quarto file that is called `tar_quarto()`. Like `tar_target()`,
-this takes a `name` argument. But unlike having a `command` argument like in
-`tar_target()`, `tar_quarto()` takes a `path` argument where you write the file
-path to the Quarto file. Let's add it:
+
+Now, let's add the Quarto target which has a slightly different syntax than the targets from the `{targets}` package. At the bottom of `_targets.R`, add `tar_quarto()`. It takes a `name` argument like our other targets, and then it takes a `path` to the
+Quarto file instead of a `command`:
+
 
 ```{r}
 #| label: report-as-target
@@ -643,15 +632,13 @@ list(
 )
 ```
 
-Let's run `targets::tar_make()` with {{< var keybind.targets-make >}} to build
-the Quarto document. However, if you haven't installed the `{quarto}` R package
-yet, you will get an error.
+Build the pipeline with {{< var keybind.targets-make >}}. If you don't
+have the `{quarto}` R package installed yet, you will get an error.
 
 <!-- TODO: Confirm error message -->
 
-So let's install the `{quarto}` R package to help `{targets}` connect to the
-Quarto file. Again, because this is required by the `{targets}` pipeline, this
-is a build dependency.
+`{tarchetypes}` needs `{quarto}` to render Quarto files, so let's add it as a build
+dependency too:
 
 ```{r}
 #| label: quarto-deps
@@ -661,11 +648,10 @@ is a build dependency.
 use_package("quarto")
 ```
 
-Let's build the pipeline with {{< var keybind.targets-make >}} again. It should
-work! :tada: Let's also check the visualization of the pipeline with
-{{< var keybind.targets-vis >}}. You should now see the `report` target at the
-end of the pipeline. Notice how `report` isn't connected to `cv_risk`. Let's
-connect them.
+Build the pipeline again with {{< var keybind.targets-make >}}. It should work!
+:tada: Let's take a look at the visualization ({{< var keybind.targets-vis >}}). We'll see that the `report`
+target is now at the end of the pipeline, but it isn't connected to `cv_risk`
+yet. Let's connect them.
 
 ## Including target output in a Quarto document
 
