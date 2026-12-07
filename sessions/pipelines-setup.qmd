@@ -819,7 +819,7 @@ delete all stored objects that start with `data_`.
   list outdated items with `targets::tar_outdated()`.
 
 - Use `targets::tar_read()` to access saved pipeline outputs, whether in the
-  Console or in Quarto documents pipeline outputs.
+  Console or in Quarto documents.
 
 - Include Quarto documents in the pipeline by using `{tarchetypes}` and
   `tar_quarto()`.
