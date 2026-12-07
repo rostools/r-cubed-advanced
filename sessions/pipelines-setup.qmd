@@ -56,7 +56,7 @@ data processing stage.
 **Time: \~10 minutes.**
 
 ::: {.callout-note collapse="true"}
-## :teacher: Instructor note
+## :teacher: Teacher note
 
 After they finish reading this section, briefly walk through it. In particular,
 emphasize what we want to make at the end, even though that goal might change as
@@ -193,7 +193,7 @@ history** with {{< var keybind.git >}}.
 **Time: \~8 minutes.**
 
 ::: {.callout-note collapse="true"}
-## :teacher: Instructor note
+## :teacher: Teacher note
 
 Let them read it before going over it again to reinforce the function-oriented
 workflows and how `{targets}` and `tar_target()` work. In particular emphasise

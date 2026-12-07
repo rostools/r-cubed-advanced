@@ -32,7 +32,7 @@ into the `{targets}` pipeline.
 ## :book: Reading task: Run many logistic regression models with functional programming
 
 ::: {.callout-note collapse="true"}
-## :teacher: Instructor note
+## :teacher: Teacher note
 
 Reinforce the concept of functional programming by briefly going over:
 
@@ -366,7 +366,7 @@ add the rest.
 
 ::: {.callout-note collapse="true" appearance="minimal" title="**Click for the solution**. Only click if you are struggling or are out of time."}
 ```{r}
-#| label: solution-add-remaining-models
+#| label: solution-add-remaining-models-new-function
 #| filename: "R/functions.R"
 
 fit_all_models <- function(data) {
@@ -574,7 +574,7 @@ the end of that function, along with adding `dplyr::`, `stringr::`, and
 `tidyselect::` namespacing to the functions:
 
 ```{r}
-#| label: update-fit-all-models-variable-cols
+#| label: update-fit-all-models-variable-cols-new-function
 #| filename: "R/functions.R"
 
 fit_all_models <- function(data) {
@@ -644,7 +644,7 @@ tar_read(model_results) |>
 ```
 
 ```{r}
-#| label: admin--solution-tidy-up-model-results-table
+#| label: admin-solution-tidy-up-model-results-table
 #| echo: false
 
 model_results <- cv_risk |>
@@ -716,7 +716,7 @@ prettier.
 If you made the function for the more challenging part of task 1:
 
 ```{r}
-#| label: solution-round-numeric-function
+#| label: solution-round-numeric-new-function
 #| filename: "R/functions.R"
 
 # If the function was made for task 1.

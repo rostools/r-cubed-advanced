@@ -14,7 +14,7 @@ bibliography: ../includes/references.bib
   or spam)
 
 ::: notes
-Introduce yourself and instructors.
+Introduce yourself and the other teachers.
 :::
 
 # Motivation for this workshop
