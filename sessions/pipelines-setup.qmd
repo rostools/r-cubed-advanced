@@ -154,8 +154,7 @@ dependency. Because it is directly used to run analyses and process the data, it
 would be a build dependency.
 :::
 
-First, we need to install and add `{targets}` to our dependencies. Since
-`{targets}` is a build dependency, we'll add it to the `DESCRIPTION` file with:
+`{targets}` is a build dependency, so let's add it to the `DESCRIPTION` file with:
 
 ```{r}
 #| label: add-targets-as-dep
