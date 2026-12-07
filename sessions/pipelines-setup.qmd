@@ -831,11 +831,11 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
 :   This removes the metadata of the specified targets (in
     `_targets/meta/meta`), but keeps the objects themselves (in
     `_targets/objects/`). This will tell `{targets}` that the targets are out of
-    date, since its metadata has been removed, even though the object itself is
-    present. You can use this like you would `select()`, by naming the objects
-    directly or using the `{tidyselect}` helpers. For example,
-    `tar_invalidate(everything())` will remove all metadata details for all
-    targets in the pipeline, and `tar_invalidate(starts_with("data_"))` will
+    date, since their metadata have been removed, even though the objects
+    themselves are present. You can use this like you would `select()`, by
+    naming the objects directly or using the `{tidyselect}` helpers. For
+    example, `tar_invalidate(everything())` will remove all metadata details for
+    all targets in the pipeline, and `tar_invalidate(starts_with("data_"))` will
     remove all metadata details for targets that start with `data_`.
 
 `tar_delete()`
