@@ -1,10 +1,13 @@
 # Team project work {#sec-project-work}
 
 ```{r}
+#| label: setup
 #| include: false
 
 # Trigger downlit
-library(downlit)
+library(targets)
+library(usethis)
+library(gitcreds)
 ```
 
 One of the best ways to learn is to apply what you've learned in a practical
@@ -16,16 +19,16 @@ the workshop, but in a more relaxed and collaborative setting. The instructors
 and helpers are available to answer questions, help you out, and give guidance
 as needed.
 
-For this project, as a team you will do a simple data analysis on a dataset (see
-below), use Git and GitHub to collaborate together, write an HTML document as a
-report, and create a `{targets}` pipeline to ensure the analysis is
-reproducible. You will work on this project during the last session of the
-workshop.
+For this project, as a team (of at least two people) you will do a simple data
+analysis on a dataset (see below), use Git and GitHub to collaborate together,
+write an HTML document as a report, and create a `{targets}` pipeline to ensure
+the analysis is reproducible. You will work on this project during the last
+session of the workshop.
 
-At the end of the session, the lead instructor will do a brief "test" of every
-team's analysis by downloading your project from GitHub and running the
-`{targets}` pipeline to see if it works correctly and produces the intended
-output.
+Depending on time, at the end of the session, the lead instructor will do a
+brief "test" of every team's analysis by downloading your project from GitHub
+and running the `{targets}` pipeline to see if it works correctly and produces
+the intended output.
 
 ## Specific tasks
 
@@ -33,202 +36,181 @@ You will be collaborating as a team using Git and GitHub to complete this
 project. We will set up the project with Git and GitHub for you so you can
 quickly start collaborating together on the project. You will be pushing and
 pulling a lot of content, so you will need to maintain regular and open
-communication with your team members.
+communication with your team members about status and progress.
 
 ::: callout-important
-Before you start doing the tasks, **read through this whole page first**,
-especially the callout blocks later on, so you are fully aware of what you need
-to do.
+Before you start doing the tasks, **read through this whole page first** so you
+are fully aware of what you need to do.
 :::
 
-Your specific tasks are:
+### Clone the team repo to your computer and get familiarized
 
-1. Get together with your team. We will already have created a repository for
-   you to use, which we will show how to find during the workshop. Clone your
-   team repository to your computer using `usethis::create_from_github()`. You
-   will likely also need to authenticate with GitHub by using
-   `gitcreds::gitcreds_set()`.
+We will already have created a repository for you to use that includes the data
+as well as other files and folders. We will show you how to find the repository
+during the workshop.
 
-2. **Choose a dataset**: As a team, decide on and select one of the datasets
-   listed below to analyse. You can use the same dataset as another team, but
-   you must use a **different dataset than the one we used in class**. These
-   datasets were specifically chosen because they have a lot of variables, are
-   relatively tidy, and are not too large.
+Clone your team repository to your computer using either
+`usethis::create_from_github()` or RStudio's "new project from version control"
+steps. You may need to re-authenticate with GitHub by using
+`gitcreds::gitcreds_set()`.
 
-   - [*Integrated trajectories of the maternal metabolome, proteome, and
-     immunome predict labor onset*](https://zenodo.org/records/4741374). Here is
-     the [link](https://zenodo.org/api/records/4741374/files-archive) to
-     download everything. You only need to use the
-     `Onset_of_Labor_proteomics.csv` data file.
-   - [*Histologic, biochemistry, and metabolomics data for bearded dragons with
-     hepatic fat accumulation*](https://zenodo.org/records/10120304). Here is
-     the [link](https://zenodo.org/api/records/10120304/files-archive) to
-     download everything. We suggest using the
-     `Metabolites_dragons_with_lipoproteins.csv` data file.
+Open up the project in RStudio and run `pak::pak()` to make sure all the
+packages are installed for the project. Then, familiarize yourself with the
+newly cloned repository and its files and folders.
 
-3. Only one person should do this task. As a team, decide who will do it. This
-   team member should move the dataset file you chose into the `data/` folder.
-   Commit the changes to Git and push to GitHub.
+### Review the content of the data
 
-   - Usually we would get you to store it in `data-raw/` and do some processing
-     there, but since we've chosen these datasets specifically because they are
-     already fairly tidy, you will store the data directly into the `data/`
-     folder.
-   - Generally we don't recommend storing data in the Git history, especially if
-     it is large. However, for this workshop and because the datasets we've
-     chosen are relatively small, you can track it with Git to make later steps
-     and collaboration easier.
+The dataset you'll use is an [open dataset about prediabetes and diabetes in
+Pakistan](https://zenodo.org/records/23222305)\ [@Ashraf2026]. We've cleaned it
+up for you so that you can quickly start applying what you learned in this
+workshop. There wasn't too much to clean in this dataset, but if you are curious
+you can [check out the R
+code](https://github.com/rostools/r-cubed-advanced/blob/main/data-raw/new-diabetes.R)
+we used to clean it.
 
-4. While the other person is doing the above task, the other team member can do
-   additional setup tasks, like ignoring files in the `.gitignore`.
+*Briefly* look through the downloaded dataset in `data/new-diabetes.csv` by
+opening it up with spreadsheet program like Excel. Read the
+[description](https://zenodo.org/records/23222305) to familiarize yourself with
+the data.
 
-   - Uncomment the line `library(tarchetypes)` in the `_targets.R` file as you
-     will need it for your pipeline.
-   - Run `use_package()` to add `{styler}` and `{usethis}` as workflow
-     dependencies with `"suggests"` as the type.
-   - Run `use_package()` to add `{targets}`, `{tarchetypes}`, `{dplyr}`,
-     `{tidyselect}`, `{purrr}`, `{readr}`, `{ggplot2}`, and `{broom}` as build
-     dependencies as a starting point.
-   - Commit the changes to Git and push to GitHub.
+### Brainstorm and design an analysis plan based on some research questions
 
-5. All team members pull from GitHub.
+To help you get started, we've provided some research questions that you could
+answer with the data. You can pick and choose whichever ones you want. You are
+also welcome to ask different questions if you have them, however, the aim of
+the project work is for you to get more practice with what you learned in the
+workshop, not in asking questions.
 
-6. *Briefly* look through the downloaded dataset by opening up with spreadsheet
-   program like Excel. Read the README or other description that's on the Zenodo
-   record to familiarize yourself with the data.
+These are some potential research questions:
 
-7. As a team, brainstorm, design, and decide on:
+1. How much does `sleep_hrs` effect `hba1c`, without other adjustments? Does
+   adjusting for `age_group`, `sex`, `marital_status`, and `education` change
+   this? Tip, this requires linear regression, which would `glm()` without
+   setting `family` (use the default).
+2. How strong is the (unadjusted) effect of `stressed` on `glycemia_status`? Or
+   of `exercises` on `glycemia_status`? How do the two effects differ? Does
+   adjusting for `age_group`, `sex`, and `education` change this effect?
+3. How much does a higher `diabetes_knowledge` impact on `hba1c` levels, after
+   adjusting for `age_group`, `sex`, and `education`? Does additionally
+   adjusting for `number_family_diabetes` change this impact? Tip: You will
+   likely need to manually set the ordering of the `number_family_diabetes`
+   factor using the `{forcats}` package, e.g. [using
+   `relevel()`](https://forcats.tidyverse.org/articles/forcats.html#manually-reordering).
+4. How much does `systolic_blood_pressure` and `diastolic_blood_pressure` impact
+   `hba1c`, after adjusting for `age_group` and `sex`? Does having
+   `has_hypertension` change this effect from the initial model? What about
+   `family_history_hypertension` (from the initial model)? Tip: This requires
+   linear regression, which would be `glm()` without using `family`. It also may
+   require processing `family_history_hypertension` into either a binary
+   variable (only "Yes" or "No" responses) or use
+   [`forcats::relevel()`](https://forcats.tidyverse.org/articles/forcats.html#manually-reordering).
 
-   - What some research questions might be that you can answer with the dataset.
-     Make sure to have questions that allow each team member to contribute
-     equally to the analysis.
+As a team, try to brainstorm, design, and decide on:
 
-   - What the models would be that could answer the questions you asked. To keep
-     it simple, start with a simple model of `y ~ x`. If you have time, try to
-     add a more complex model of `y ~ x + xc`, where `xc` is a variable you want
-     to adjust or control for (like our `gender` and `age` examples during the
-     workshop), but *only if you have time later*. Do the simpler model first.
+- Which questions you want to answer and whether you want to split them up per
+  person or do them together.
+- Which tables and figures that you both want based on the questions. Aim for at
+  least one table and one figure per person. We suggest including some basic
+  descriptive tables and figures, along with tables and figures for the
+  statistical models.
+- What the model formulas would be to answer the questions from above. Write
+  them out into R's formula notation. From these formulas, you should be able to
+  explain which variables are the outcomes, which are the predictors of
+  interest, and which are variables included for adjustment only.
 
-   - Which variables will be the outcome variables.
+### Brainstorm and design a potential targets pipeline
 
-   - Which variables will be predictors in your analysis. Select at least 2
-     predictor variables per team member, ideally more.
+Once you've designed a high-level analysis plan, you need to design and sketch
+out a basic `{targets}` pipeline. Try to use pen and paper for this step,
+mimicking the diagrams we used during the workshop. Try to think of the names of
+each target output as well as the names of the functions that will be used in
+the pipeline. Consider any processing, basic descriptive statistics, modeling,
+and plotting steps to get to the final report. You don't need to be perfectly
+accurate here in the design, this is simply to make it easier to know what you
+are all working on and working towards.
 
-   - Which tables and figures that you both want. Aim for at least one
-     descriptive statistics table, one plot showing the data, and at least one
-     plot showing the analysis results.
+- Start at the end of the pipeline first when designing. What's the final output
+  you want? Then work backwards to what is needed for each step along the way
+  until you reach the start (the raw data location). Use your knowledge of what
+  the data looks like currently to guide the design into what actions need to be
+  done to the data to get to the end products.
+- Each target should have (ideally) one function that creates the output and
+  each function should (ideally) have only one, maybe two arguments.
 
-8. Once you've decided the above points, design and sketch out a basic pipeline.
-   Try to use pen and paper for this step, mimicking the diagrams we used during
-   the sessions. Try think of the names of each target output as well as the
-   names of the functions that will be used in the pipeline. Consider the
-   cleaning, processing, basic descriptive statistics, modeling, and plotting
-   steps to get to the final report.
+Once you have sketched out a design, split up each set of targets in the
+pipeline between team members. How you split these tasks will probably depend on
+how you split up the questions. Each person should be responsible for writing
+the functions and targets for their part of the pipeline. Try to ensure that no
+one is blocked by another team member's target and tasks.
 
-9. Once you have the sketch, split up each set of targets in the pipeline
-   between team members. Each person should be responsible for writing the
-   functions and targets for their part of the pipeline.
+### Add all potential targets to `_targets.R`
 
-10. To make it easier to collaboratively work together, each team member should
-    create a new Quarto document in the `docs/` folder named something like
-    `docs/sandbox-<yourname>.qmd` (e.g. with the Palette "new Quarto") and
-    create a new R script in the `R/` folder named something like
-    `functions-<yourname>.R` (e.g. with `usethis::use_r()`). Don't forget to set
-    the `{targets}` `store` option in the `setup` code chunk of your own Quarto
-    document.
+It helps to work towards something if it's written down and already created. In
+this case, by filling in all the targets with the potential outputs you want to
+create. Assign one person to create the full pipeline already in the
+`_targets.R` file by filling in the `name` and `command` of each `tar_target()`
+that you decided on and designed in the previous task. Since none of these
+functions exist yet, comment out all the `tar_target()` except for the start
+(loading in the data) and end (rendering the `docs/report.qmd` file).
 
-    - You all already have a `docs/report.qmd` file. Include this file in your
-      `{targets}` pipeline as a target and as you build your targets, include
-      those outputs (tables, figures) of your pipeline in this file with
-      `targets::tar_read()`.
+Once done, commit the changes to `_targets.R` to the Git history and push to
+GitHub.
 
-    - Theoretically, if you do these things you will only have merge conflicts
-      in the `_targets.R`, `DESCRIPTION`, and the `docs/report.qmd` files, which
-      will be easier to resolve. See the tips below about minimizing merge
-      conflicts when collaborating. The helpers and instructors will also be
-      available to help you resolve any merge conflicts.
+### Add the initial package dependencies
 
-11. Using the workflow we've covered in this workshop, collaboratively create a
-    reproducible analysis pipeline by:
+While the other person finishes the task from above, the next person should do
+these tasks:
 
-    - Using the `{targets}` package to create a pipeline going from reading the
-      data to generating the HTML file and running the pipeline with
-      `targets::tar_make()` or with {{< var keybind.targets-make >}} regularly.
-    - Prototype code in `docs/sandbox-<yourname>.qmd`, convert them to
-      functions, and then put them into your respective R scripts in the `R/`
-      folder.
-    - Writing correctly formatted R code using `{styler}` and Markdown using
-      Quarto's canonical mode.
-    - Regularly committing your changes to Git and pulling from and pushing to
-      GitHub. When pushing changes to GitHub, you will likely get some merge
-      conflicts that you will need to resolve right away. You might want to
-      communicate with each other when either of you have made changes to either
-      `docs/report.qmd` or `_targets.R`, or if you added a dependency that
-      caused a change to the `DESCRIPTION` file.
+- Run `use_package()` to add `{styler}` and `{usethis}` as workflow dependencies
+  with `"suggests"` as the type.
+- Run `use_package()` to add `{targets}`, `{tarchetypes}`, `{dplyr}`,
+  `{tidyselect}`, `{purrr}`, `{readr}`, `{ggplot2}`, and `{broom}` as build
+  dependencies as a starting point.
+- Run `use_package("tidyverse", "depends")` to add `{tidyverse}` as a
+  dependency.
 
-::: callout-tip
-### Dataset suggestions
+Once done, commit the changes to Git and push to GitHub.
 
-- **Onset of Labor** dataset:
-  - In this dataset, there are a few outcome variables (`y`) and *many*
-    predictor variables (`x`).
-  - We suggest that each person on a team of two select one of the two outcome
-    (`y`) variables for the model, which are `EGA` (estimated gestational age)
-    or `DOS` (days of labor onset). You can make these as two separate targets
-    in the pipeline.
-  - Since there are many predictor variables (`x`), we suggest each person
-    select *at least* two of the other variables, which include any variable
-    *except* the two outcome variables or the variables `ID`, `SampleID`, and
-    `Timepoint`.
-- **Bearded Dragon** dataset:
-  - There are several outcome variables here: We suggest each person select
-    *one* outcome (`y`) variable for the models, choosing either `grade` (for
-    degree of hepatic fat accumulation), `HU` (Hounsfield unit, positive values
-    mean more dense liver), `fat.perc` (percent of fat in liver), or
-    `fibrosis.perc` (percent of liver with fibrosis) You can make these as two
-    separate targets in the pipeline.
-  - We suggest each person select *at least two* predictor (`x`) variables for
-    the models, from any of the blood variables, for instance (but not limited
-    to) `insulin`, `trig`, `VLDL`, `urea`, or `serine`.
-  - You should ideally tidy the variable names using
-    `snakecase::to_snake_case()` and `dplyr::rename_with()` when cleaning them
-    to make them easier to work with, though this isn't strictly necessary.
-:::
+### Regularly use the workflow we covered
 
-::: callout-tip
-### General analysis tips
+- Using the `{targets}` package to create and add to the pipeline going from
+  reading the data to generating the HTML file. Running the pipeline with
+  `targets::tar_make()` or with {{< var keybind.targets-make >}} regularly.
+- Prototyping code in, e.g. `docs/sandbox-1.qmd`, convert them to functions, and
+  then put them into your R script in the `R/` folder, e.g. `R/functions-1.R`.
+- Writing correctly formatted R code using `{styler}` and Markdown using
+  Quarto's canonical mode.
+- Regularly committing your changes to Git and pulling from and pushing to
+  GitHub. When pushing changes to GitHub, you will likely get some merge
+  conflicts that you will need to resolve right away. You might want to
+  communicate with each other when either of you have made changes to either
+  `docs/report.qmd` or `_targets.R`, or if you added a dependency that caused a
+  change to the `DESCRIPTION` file. If you need help with merge conflicts, call
+  a helper over to help you out!
 
-- Datasets usually have columns for each variable, unlike our dataset we used
-  during the workshop, which was in a very long format (the names of metabolites
-  were all in one column, with their values in another). You can use
-  `pivot_longer()` from `{tidyr}` to convert the data into a longer format,
-  which will make it easier to run more analyses via `group_by()` and
-  `group_split()`.
+### Collaborating effectively in Git and GitHub
 
-- We *strongly* suggest you do not include more than one predictor in any
-  individual model formula, as it will make the analysis and coding more
-  complicated than is necessary for this workshop. If you feel confident or
-  finish these tasks early, you can try to adjust or control for another
-  variable (like we did with `gender` and `age`).
-:::
+Some things to consider when collaborating to avoid merge conflicts:
 
-::: callout-tip
-### General collaboration tips
-
-- To minimize merge conflicts, create R scripts (that contain only functions)
-  for each person and create a Quarto document for each person. This way, you
-  can work on your own script and document without causing conflicts with your
-  team members. See tasks above.
-
-- Commit, pull, and push your changes regularly, as that will reduce the chances
-  of getting large merge conflicts.
-:::
+- There should really be only three files that you will get conflicts:
+  `_targets.R`, `DESCRIPTION`, and `docs/report.qmd`. When either of you makes a
+  change to these files, communicate to the team that you are doing work on it
+  and push your changes as soon as possible, so that others can pull and
+  continue work on a fresh copy.
+- Otherwise, work within your own files, e.g. one person works in
+  `docs/sandbox-1.qmd` and `R/functions-1.R` (only files ending in `-1`). Decide
+  on who uses which number ending of the files.
+- Creating the function names and outputs for the `_targets.R` file beforehand
+  will help immensely with avoiding merge conflicts, as you all will be using
+  the same names as you work. Within your own files, try not to name functions
+  too generically, e.g. like creating a function called simply `read()`, so that
+  you can avoid your functions being overwritten by someone else's generic
+  function (e.g. if another team member created a `read()` function).
 
 ## Quick "checklist" for a good project
 
 - Project used Git and is on GitHub.
 - Code is formatted correctly via `{styler}`.
-- Markdown is formatted correctly via Quarto's canonical mode.
 - Multiple models are computed programmatically using functional programming.
 - Used Quarto for outputting the model results as a table.
 - Only R functions are kept in the scripts in the `R/` folder.
@@ -242,7 +224,6 @@ What we expect you to do for the group project:
 
 - Use Git and GitHub throughout your work.
 - Use `{styler}` with {{< var keybind.styler >}} to format your R code.
-- Use Quarto's canonical mode to format your Markdown.
 - Have a reproducible analysis pipeline with `{targets}`.
 - Work collaboratively as a group and share responsibilities and tasks.
 - Use as much of what we covered in the workshop to practice what you learned.
@@ -260,7 +241,8 @@ workshop, but in a more relaxed and collaborative setting.
 
 ## How will the project be tested?
 
-The lead instructor will run these commands to test your project:
+Depending on time, the lead instructor will run these commands to test your
+project:
 
 ```r
 # Install dependencies
@@ -278,7 +260,6 @@ project is a success! :tada:
 
 ## Survey
 
-After the projects are tested, please complete the survey for this session as
-well as for the whole workshop:
+After the projects are tested, please complete the survey for this session.
 
 {{< include /includes/_survey.qmd >}}
