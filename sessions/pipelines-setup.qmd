@@ -46,7 +46,7 @@ data processing stage.
 1. Take about 1 minute to think about the workflow you use. Try to think of the
    *exact* steps you need to take, what *exactly* you do, and how long that
    usually takes.
-2. For 6 minutes, share and discuss your thoughts in with your neighbour. How do
+2. For 6 minutes, share and discuss your thoughts with your neighbour. How do
    your experiences compare to each other?
 3. For the remaining time, we'll briefly share with everyone what they've
    thought and discussed.
@@ -106,7 +106,7 @@ we'll just call "products") that you almost always have in a research paper:
    mean, standard deviation, or counts of basic discrete data (like treatment
    group). Usually this is a "table 1" in the paper.
 2. One or more figures showing some basic distributions or charts of the main
-   variables of interest, such boxplots or scatterplots of the outcomes with the
+   variables of interest, such as boxplots or scatterplots of the outcomes with the
    predictors. This is usually "figure 1" or another early figure in the paper.
 3. Lastly, the paper, i.e., the text, with the above table and figure included.
 
@@ -265,7 +265,7 @@ are so many advantages to this type of workflow which is why many powerful R
 packages are designed around making use of it.
 
 If we take the same code as above and convert it into the `{targets}` format,
-the end of `_targets.R` would like this:
+the end of `_targets.R` would look like this:
 
 ```{r}
 #| label: admin-show-tar-targets
