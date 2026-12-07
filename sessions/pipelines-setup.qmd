@@ -655,13 +655,9 @@ yet. Let's connect them.
 
 ## Including target output in a Quarto document
 
-We haven't added anything to the `docs/report.qmd` file yet. It's basically an
-empty Quarto file. How might we, for example, load the data? The pipeline has
-code that reads in the data as the `cv_risk` target, right? How can we use that
-in the Quarto document?
-
-Open up the `docs/report.qmd` file and go to the code chunk called `setup`. It
-should look like this:
+`docs/report.qmd` is still mostly empty. To use `cv_risk` in it, we use
+`tar_read()`, just like in the Console. Open `docs/report.qmd` and find the code
+chunk called `setup`. It should look like this:
 
 ````markdown {filename="docs/report.qmd"}
 ```{{r}}
@@ -670,13 +666,10 @@ should look like this:
 ````
 
 If there isn't one, create a new code chunk with {{< var keybind.chunk >}} at
-the bottom of the file and name the code chunk `setup`.
+the beginning of the file and name the chunk `setup`.
 
-Since we'll be using some `{targets}` functions in this Quarto document, let's
-add `library(targets)` to the `setup` code chunk. Now, in order use the
-`cv_risk` data that we added to the `_targets.R` pipeline, which has been stored
-in the the `_targets/` target "store" folder, we use `tar_read()` to read it in
-and assign it to the `cv_risk` object. It looks like:
+Add `library(targets)` to the `setup` chunk and use `tar_read()` to load
+`cv_risk` from the store:
 
 ````markdown {filename="docs/report.qmd"}
 ```{{r}}
@@ -686,25 +679,13 @@ cv_risk <- tar_read(cv_risk)
 ```
 ````
 
-Let's try to render this right now by using {{< var keybind.render >}}. We will
-likely get an error saying something about not finding the `{targets}` "store".
-This is because when we use a `{targets}` function like `tar_read()` in a Quarto
-document, Quarto will look for a folder called `_targets/` in the same folder
-that the Quarto document is in (which is where the R session is created in).
-When we render a Quarto document, the default location for the R session is the
-folder where the Quarto file is located, which is `docs/`. We don't have a
-folder called `docs/_targets/`. Instead, `_targets/` is in the root of the
-project.
+Let's try to render this with {{< var keybind.render >}}. We'll likely get an
+error about not finding the `{targets}` "store". This is because Quarto runs R
+from the `docs/` folder and looks for `docs/_targets/`, but the store is in the
+project root.
 
-So we have to tell `{targets}` where to find the store, which we can do by using
-`targets::tar_config_set()`. This function allows us to set various
-configuration options for `{targets}`. One of these options is `store`, which we
-can use to tell `{targets}` where the `_targets/` store is located relative to
-the Quarto file.
-
-So in the `setup` code chunk, we'll add the `tar_config_set()` line right after
-`library(targets)`. Since the Quarto file is in the `docs/` folder, we can use
-`here::here()` to point to `"_targets"` to point to the store.
+To fix this, tell `{targets}` where the store is with `tar_config_set()`, using
+`here::here()` to point to the project root:
 
 ````markdown {filename="docs/report.qmd"}
 ```{{r}}
@@ -715,16 +696,12 @@ cv_risk <- tar_read(cv_risk)
 ```
 ````
 
-Let's try to render the file now with {{< var keybind.render >}}. It should work
-now without any errors! :tada: Great! Now let's run our pipeline again with
-{{< var keybind.targets-make >}}.
+Render again with {{< var keybind.render >}}. It should work now! :tada: Run the
+pipeline with {{< var keybind.targets-make >}} and check the visualization with
+{{< var keybind.targets-vis >}}: `report` is now connected to `cv_risk`!
 
-When we run the pipeline with the Quarto target in it, we'll see that a new file
-is created in the `docs/` folder. When we use
-`targets::tar_config_set(store = ...)`, it creates a new file called
-`_targets.yaml` that tells `{targets}` where to find the store. We don't really
-need to track these files as they are automatically created, so let's tell Git
-to ignore them.
+Running the pipeline again also created some files we don't need to track. Calling
+`tar_config_set()` created `docs/_targets.yaml`, so let's ignore it:
 
 ```{r}
 #| label: gitignore-targets-yaml
@@ -734,11 +711,8 @@ to ignore them.
 use_git_ignore("_targets.yaml")
 ```
 
-We also have several files that are created that we don't need to track, like
-the HTML files and the `docs/report_html/` folder. Since these two are
-automatically generated when we run the `{targets}` pipeline, let's ignore them
-too. We can use `*` to tell `.gitignore` to ignore all folders that end with
-`_files` or `.html`:
+Rendering the Quarto report also created an HTML file and the `docs/report_files/` folder, so
+let's ignore everything ending in `_files` or `.html`:
 
 ```{r}
 #| label: gitignore-html-output
@@ -749,14 +723,10 @@ use_git_ignore("*_files")
 use_git_ignore("*.html")
 ```
 
-Great! Let's check the visualization again with {{< var keybind.targets-vis >}}.
-The box for the `report` should now be connected to the `cv_risk` box. To end,
-let's commit the changes we've made to our project into the Git history with
-{{< var keybind.git >}} and push to GitHub.
+Commit the changes with {{< var keybind.git >}} and push to GitHub.
 
-Returning to our diagram, we can fill in some more details as we've built up
-some pieces of it. Importantly, we know about using `targets::tar_read()` to
-read target output within our Quarto document.
+We can now update our pipeline diagram to include `tar_read()` as the way target output
+gets into the report:
 
 ```{mermaid}
 %%| label: fig-start-end-done
