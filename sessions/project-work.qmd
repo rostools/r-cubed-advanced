@@ -166,8 +166,6 @@ these tasks:
 - Run `use_package()` to add `{targets}`, `{tarchetypes}`, `{dplyr}`,
   `{tidyselect}`, `{purrr}`, `{readr}`, `{ggplot2}`, and `{broom}` as build
   dependencies as a starting point.
-- Run `use_package("tidyverse", "depends")` to add `{tidyverse}` as a
-  dependency.
 
 Once done, commit the changes to Git and push to GitHub.
 
