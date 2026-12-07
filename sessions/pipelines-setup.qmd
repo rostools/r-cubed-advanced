@@ -350,9 +350,8 @@ diagrams that explicitly show the steps (the functions) that transform one
 object to another.
 :::
 
-Now that we've conceptually read about how `{targets}` works, let's take a big
-step back and first graphically design our own pipeline. As we saw in
-@fig-pipeline-schematic, we will build a pipeline with three "products":
+Now, let's start designing our own pipeline, starting from the three products from earlier in
+@fig-pipeline-schematic:
 
 1. A table of basic descriptive statistics, which we'll call
    `table_descriptive_stats`.
@@ -389,12 +388,9 @@ graph BT
     plot_counts -->|"?"| report
 ```
 
-Now, in order to make the table and figure, we need the data! Unlike the table
-and the figure that have their own boxes in the diagram, data actually has two:
-One for the data in the file, and one for data loaded into R. Let's add these as
-well as including the (potential) functions that will create each product/box in
-the design. Between the boxes, as labels to the arrows, are the names of the
-functions we'll eventually create that will make the products.
+Now that we've sketched out our three products, it might become clear that we're missing something essential: Both the table and the plot need data! Let's draw a box for our loaded data, calling it `cv_risk`. We can connect it to the table and the plot boxes with arrows and write out the functions that will create the outputs from the data, `create_table_descriptive_stats()` and `create_plot_counts()`.
+
+But how do we get the loaded data? We need a data file. So, we'll add a final box called `data_file` and add the file path to it. We'll connect it to our loaded data object `cv_risk` with a function, `read_csv()`.
 
 ```{mermaid}
 %%| label: fig-backward-data
@@ -410,11 +406,10 @@ graph BT
     plot_counts -->|"?"| report
 ```
 
-This is our starting point for building up the pipeline. When we get to adding
-analysis products, you'll get a chance to brainstorm a design for adding new
-analysis products to the pipeline. In this session, we'll add the final `report`
-product and read in the `cv_risk` data into the targets pipeline as well as
-loading the data in the `docs/report.qmd` file.
+This is the initial version of our pipeline, clearly showing how the input and output relate to each other.
+
+In this session, we'll build the data boxes (`data_file` and `cv_risk`) as well as connect them to an initial
+report (`report`).
 
 ## Building up our first target
 
