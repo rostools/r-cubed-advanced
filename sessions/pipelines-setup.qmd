@@ -194,7 +194,7 @@ history** with {{< var keybind.git >}}.
 ## :teacher: Instructor note
 
 Let them read it before going over it again to reinforce the function-oriented
-workflows and how `{targets}` and the `tar_target()` work. In particular
+workflows and how `{targets}` and `tar_target()` work. In particular
 emphasise the relationship between the `{targets}` `list(tar_target(...), ...)`,
 the function-oriented workflow, and the graph.
 :::
@@ -237,7 +237,7 @@ tar_target(
 
 What this means is that `{targets}` follows a ["function-oriented"
 workflow](https://books.ropensci.org/targets/functions.html#problems-with-script-based-workflows),
-not a "script-based" workflow. What's the difference? In a script-oriented
+not a "script-based" workflow. What's the difference? In a script-based
 workflow, each R file/script is run in a specific order. As a result, you might
 end up with a "main" R file that has code that looks like:
 
