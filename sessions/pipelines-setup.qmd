@@ -413,15 +413,9 @@ report (`report`).
 
 ## Building up our first target
 
-The very first target we want to create is to load in data from a file. So let's
-add it as a step in the `{targets}` pipeline. Open up the `_targets.R` file and
-go to the end of the file, where the `list()` and `tar_target()` code is found.
-Delete all but one of the `tar_target()` inside the `list()`.
-
-To track the actual data file, we will need to create a pipeline target that
-defines the location of our file by using the argument `format = "file"`. This
-tells `{targets}` that the target is a file and to keep track of the file itself
-to watch for changes to it.
+Our first target is the data file itself. Open `_targets.R` and, in the `list()` at the
+end, delete all but one `tar_target()`. Change its `name` and `command`, and add
+`format = "file"` so `{targets}` tracks the file:
 
 ```{r}
 #| label: targets-data-path
@@ -437,7 +431,7 @@ list(
 )
 ```
 
-Let's run `{targets}` to see what happens! You can either use
+Let's run our pipeline to see what happens! You can either use
 {{< var keybind.targets-make >}} or run this code in the Console:
 
 ```{r}
@@ -448,8 +442,8 @@ Let's run `{targets}` to see what happens! You can either use
 targets::tar_make()
 ```
 
-For the rest of the workshop we will use {{< var keybind.targets-make >}} (the
-"foreground" one) rather than the function in the Console.
+From here on,
+we'll use the keybindings rather than the Console functions.
 
 After running it, you should see in one of RStudio's panes something that looks
 like:
@@ -462,18 +456,10 @@ like:
 ✔ ended pipeline [123ms, 1 completed, 0 skipped]
 ```
 
-This tells us that the target called `data_file` has been run. Since we only
-have one target, that's all that `{targets}` could run.
-
-We also see that a new folder has been created called `_targets/`. Inside this
-folder `{targets}` keeps all of the output from running the code in
-`_targets.R`. It comes with its own `.gitignore` file so that you don't track
-all the files inside, as they don't need to be tracked. While `{targets}`
-recommends committing `_targets/meta/meta` into the Git history, in the context
-of this workshop, we will tell Git to ignore it. That's because it can lead to
-some confusion about what it contains and how to use it when working with
-others. So let's use `use_git_ignore()` from the `{usethis}` package to ignore
-it.
+This tells us the `data_file` target has been run. Its output and metadata are stored in a new
+`_targets/` folder, called the "data store", which comes with its own `.gitignore`. `{targets}`
+recommends committing `_targets/meta/meta`, but in this workshop we'll ignore it
+to avoid confusion when collaborating:
 
 ```{r}
 #| label: git-ignore-targets-meta
@@ -483,9 +469,8 @@ it.
 use_git_ignore("_targets/meta/meta")
 ```
 
-We can visualize our pipeline now too! This can be useful as you add more and
-more targets. We will (likely) need to install an extra package (done
-automatically):
+We can visualize the pipeline with {{< var keybind.targets-vis >}} or with this
+function:
 
 ```{r}
 #| label: visualize-targets
@@ -495,15 +480,20 @@ automatically):
 targets::tar_visnetwork()
 ```
 
-::: callout-note
+::: {.callout-note}
 If this is your first time visualizing a targets pipeline, you might be prompted
 to install the `{visNetwork}` package. You can say yes to that.
 :::
 
-We can also use {{< var keybind.targets-vis >}}, which is what we will use for
-the rest of the workflow rather than the Console command.
+::: {.callout-note collapse="true"}
+## :teacher: Teacher note
 
-The visualization includes a legend that shows the target's status and type. At
+Walk through and explain the visualization. Take your time moving things around,
+zooming in and out, and clicking around.
+:::
+
+The visualization shows us our pipeline targets and will become more useful as the pipeline grows.
+It includes a legend that shows the target's status and type. At
 this point, we see two entries:
 
 1. **Up to date**: The target has been run, and nothing it depends on has
@@ -511,20 +501,18 @@ this point, we see two entries:
 2. **Regular target**: A target that you defined in your pipeline with
    `tar_target()`.
 
+::: {.callout-note}
 Besides targets, the visualization can also show "global objects". These are
 objects that your pipeline uses but are defined outside of it, like functions or
 variables. `{targets}` tracks these objects too. If you change a global object,
 any targets that depend on it become outdated and will be updated the next time
 you run your pipeline.
-
-::: {.callout-note collapse="true"}
-## :teacher: Teacher note
-
-Walkthrough and explain the visualization. Take your time moving things around,
-zooming in and out, and clicking around.
 :::
 
-If you want to check which targets are outdated, we use:
+When you run the pipeline, `{targets}` skips any target that is up to date and
+only updates the outdated ones. A target is outdated if it hasn't been run yet,
+or if its code or anything it depends on has changed since it last ran. To list
+the outdated targets, use {{< var keybind.targets-outdated >}} or:
 
 ```{r}
 #| label: outdated-targets
@@ -535,16 +523,8 @@ If you want to check which targets are outdated, we use:
 targets::tar_outdated()
 ```
 
-Or by using {{< var keybind.targets-outdated >}}.
-
-Whenever a target is outdated, it will be rerun when you call `tar_make()`. So,
-this function is helpful to see if you need to run your pipeline again to keep
-everything up to date.
-
-Now, let's actually load in the data as a target. We'll create a new
-`tar_target()` that reads in the data using `readr::read_csv()`, using the
-`data_file` target as input. In the `_targets.R` file at the `list()` section at
-the bottom, add another `tar_target()` that looks like:
+Now, let's load the data as a target. Go to the `_targets.R` file and add another `tar_target()` after our `data_file` target that reads
+`data_file` with `readr::read_csv()`:
 
 ```{r}
 #| label: targets-read-data
@@ -564,15 +544,12 @@ list(
 )
 ```
 
-Notice we use `readr::` with the `::`. That's because we don't want to load it
-with `library()` and instead explicitly tell R which package to get the function
-from. Especially in the context of `{targets}`, using the explicit namespacing
-(using `::`) for functions can substantially reduce bugs and issues when
-building and running pipelines.
+We use `readr::` to be explicit about where the function comes from, which
+can reduce bugs in pipelines. `show_col_types = FALSE` suppresses `{readr}`'s message about
+the columns that it reads into R.
 
-We use `show_col_types = FALSE` to suppress the message explaining which columns
-`{readr}` is reading into R. Now, let's run `{targets}` again using
-{{< var keybind.targets-make >}}. It should now also show something like:
+Run the pipeline again with {{< var keybind.targets-make >}}. It should now
+show something like:
 
 <!-- TODO: Update these numbers -->
 
@@ -582,24 +559,17 @@ We use `show_col_types = FALSE` to suppress the message explaining which columns
 ✔ ended pipeline [234ms, 1 completed, 1 skipped]
 ```
 
-After it runs, check the visualization of it with
-{{< var keybind.targets-vis >}}. You can now see that there are two targets,
-with an arrow from `data_file` to `cv_risk`.
+Now, we can check the visualization again with {{< var keybind.targets-vis >}}. There are now two
+targets, with an arrow from `data_file` to `cv_risk`.
 
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
 
-Walkthrough this again, this time showing the new target that was added and the
+Walk through this again, this time showing the new target that was added and the
 arrow between the targets.
 :::
 
-How can we access that new `cv_risk` data that `{targets}` created? For that, we
-use the function `targets::tar_read()`. `{targets}` stores the output of each
-target in its own internal storage system, which is kept in the `_targets/`
-folder. So when we use `targets::tar_read()`, we access any stored target items
-using syntax like we would with `{dplyr}`, without quotes.
-
-So in the Console, let's see how our data looks like by running:
+To read the output of targets, `{targets}` provides the function `tar_read()` which we can use with the target name unquoted:
 
 ```{r}
 #| label: read-cv-risk-target
@@ -616,14 +586,10 @@ targets::tar_read(cv_risk)
 readr::read_csv(here::here("data/cv-risk.csv"), show_col_types = FALSE)
 ```
 
-We use this syntax whenever we want to output or print a target object,
-including for tables and figures.
+This works for any target, including the tables and figures we'll make later.
 
-We're now ready to start building our first item/product! But first, since we
-finished writing some code, let's style `_targets.R` using
-{{< var keybind.styler >}}. Before continuing, let's commit the changes we've
-made (including the files in the `_targets/` folder) by putting it to the Git
-history with {{< var keybind.git >}}. Then push the changes to GitHub.
+Before continuing, style `_targets.R` with {{< var keybind.styler >}}, commit
+the changes to the Git history with {{< var keybind.git >}}, and push to GitHub.
 
 ## Adding Quarto as a target
 
