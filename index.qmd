@@ -107,8 +107,6 @@ GitHub repository.
 
 ## Acknowledgements
 
-Illustration cover is by [Storyset](https://storyset.com/work).
-
 The [Danish Diabetes and Endocrinology Academy](https://www.ddeacademy.dk/)
 hosts, organizes, and sponsors this workshop. A huge thanks to them for their
 involvement and support! [Steno Diabetes Center

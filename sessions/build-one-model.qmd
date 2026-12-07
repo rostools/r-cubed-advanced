@@ -31,7 +31,7 @@ Things we will *not* cover:
 This workshop is not about specific statistical methods, using them properly, or
 interpreting them.
 
-## :book: Reading task: Our research questions and statistical models
+## :book: Reading task: Our research questions and statistical models {#sec-research-questions}
 
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
@@ -53,8 +53,8 @@ use research questions given to you, rather than making your own. The research
 questions for this workshop are intentionally quite simple, but they allows us
 to showcase different coding approaches and challenges. The questions are:
 
-1. How strong is the effect of either risk score --- `score2_10y` or
-   `ascvd_pce_10y` --- on our two outcomes: `outcome_death` or
+1. How strong is the effect of either risk score---`score2_10y` or
+   `ascvd_pce_10y`---on our two outcomes: `outcome_death` or
    `outcome_any_cv_event`, not accounting for other predictors (i.e., with no
    other variables in the model)?
 2. How strong is the effect of either risk score after conditioning on
@@ -71,6 +71,12 @@ mathematically notation:
 $$
   outcome\_death \sim Binomial(1, p_i) \\
   logit(p_i) = score2\_10y + age + gender + smoking + alcohol\_use
+$$
+
+Or in R's formula notation:
+
+$$
+  outcome\_death = score2\_10y + age + gender + smoking + alcohol\_use
 $$
 
 From these questions, there are 2 predictor variables of interest and 2 outcome
@@ -219,6 +225,13 @@ fit_model(cv_risk, outcome_death ~ score2_10y)
 ```
 
 ## Building up our designed function: Data preprocessing
+
+By the time we get to using statistical methods to answer our research
+questions, the only data processing we should be doing is to transform the data
+for the models, not any more data cleaning. That's why we are using a cleaned
+dataset for this workshop, as the [intermediate
+workshop](https://r-cubed-intermediate.rostools.org) was where we covered data
+cleaning already.
 
 Since we took the time to think of and design our potential `fit_model()`
 function and the flow of data through it, let's start building it up! Open up
@@ -392,8 +405,10 @@ plotting, how will we know what each row means? Let's add some information about
 the model formula as a new character column. We can do this using `mutate()`
 after `tidy()`. We'll use `.before` to put this new column at the start of the
 tibble. Because the `model` is the special "formula" object, we have to use
-`format()` to tell R to convert it into a character so that it can be added to
-the tibble.
+`deparse()` to tell R to convert it into a character so that it can be added to
+the tibble. Unfortunately, `deparse()` also wraps the formula to 60 characters,
+which is too short for some of our models. We can use the `width.cutoff`
+argument to fix that.
 
 ```{r}
 #| label: add-model-formula-results
@@ -401,7 +416,7 @@ the tibble.
 
 fitted_model |>
   broom::tidy(exponentiate = TRUE) |>
-  mutate(model = format(model), .before = everything())
+  mutate(model = deparse(model, width.cutoff = 200), .before = everything())
 ```
 
 Much better! We now have the model formula included in the results, which will
@@ -483,7 +498,7 @@ fit_model <- function(data, model) {
   fitted_model |>
     broom::tidy(exponentiate = TRUE) |>
     dplyr::mutate(
-      model = format(model),
+      model = deparse(model, width.cutoff = 200),
       .before = tidyselect::everything()
     )
 }
