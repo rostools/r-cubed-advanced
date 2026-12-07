@@ -153,7 +153,7 @@ Reinforce that we track dependencies via the `DESCRIPTION` file and
 
 **Time: \~3 minutes.**
 
-<!-- TODO: As a reading activity or explained by the instructor? -->
+<!-- TODO: As a reading activity or explained by the teacher? -->
 
 The most common form of a more *formal* way of managing dependencies--- at least
 based on R packages and projects found on GitHub---makes use of the
@@ -215,7 +215,7 @@ the `DESCRIPTION` file.
 ## Adding packages from the `data-raw/cv-risk.R` script
 
 ::: {.callout-note collapse="true"}
-## :teacher: Instructor note
+## :teacher: Teacher note
 
 Walk through the help pane when looking at `?usethis::use_package`.
 :::
@@ -278,7 +278,7 @@ Next, we'll commit those changes to the Git history with a descriptive message.
 ## Two types of dependencies: Build and workflow
 
 ::: {.callout-note appearance="minimal" collapse="true"}
-## :teacher: Instructor note
+## :teacher: Teacher note
 
 Verbally explain the content of the next few paragraphs (don't need to show the
 website on the projector).
@@ -395,7 +395,7 @@ use_package("styler", "suggests")
 ```
 
 ::: {.callout-note collapse="true"}
-## :teacher: Instructor note
+## :teacher: Teacher note
 
 For the information block below, mention it to the learners but you don't need
 to go over it. Especially mention the second part of the tip.
