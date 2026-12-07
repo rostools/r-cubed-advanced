@@ -394,7 +394,7 @@ But how do we get the loaded data? We need a data file. So, we'll add a final bo
 
 ```{mermaid}
 %%| label: fig-backward-data
-%%| fig-cap: Add the data file and loaded data to the pipeline design
+%%| fig-cap: Add the data file and loaded data to the pipeline design.
 %%| fig-alt: Two new boxes for the file and loaded data added that connect with
 %%|   arrows to the table and figure.
 
