@@ -463,8 +463,8 @@ like:
 ✔ ended pipeline [123ms, 1 completed, 0 skipped]
 ```
 
-This tells us that the target called `data_file` has been run. Since we only have one
-target, that's all that `{targets}` could run.
+This tells us that the target called `data_file` has been run. Since we only
+have one target, that's all that `{targets}` could run.
 
 We also see that a new folder has been created called `_targets/`. Inside this
 folder `{targets}` keeps all of the output from running the code in
@@ -473,7 +473,8 @@ all the files inside, as they don't need to be tracked. While `{targets}`
 recommends committing `_targets/meta/meta` into the Git history, in the context
 of this workshop, we will tell Git to ignore it. That's because it can lead to
 some confusion about what it contains and how to use it when working with
-others. So let's use `use_git_ignore()` from the `{usethis}` package to ignore it.
+others. So let's use `use_git_ignore()` from the `{usethis}` package to ignore
+it.
 
 ```{r}
 #| label: git-ignore-targets-meta
@@ -503,7 +504,8 @@ to install the `{visNetwork}` package. You can say yes to that.
 We can also use {{< var keybind.targets-vis >}}, which is what we will use for
 the rest of the workflow rather than the Console command.
 
-The visualization includes a legend that shows the target's status and type. At this point, we see two entries:
+The visualization includes a legend that shows the target's status and type. At
+this point, we see two entries:
 
 1. **Up to date**: The target has been run, and nothing it depends on has
    changed since. Running the pipeline again won't change it.
@@ -536,14 +538,14 @@ targets::tar_outdated()
 
 Or by using {{< var keybind.targets-outdated >}}.
 
-Whenever a target is outdated, it will be rerun when you call
-`tar_make()`. So, this function is helpful to see if you need to run your
-pipeline again to keep everything up to date.
+Whenever a target is outdated, it will be rerun when you call `tar_make()`. So,
+this function is helpful to see if you need to run your pipeline again to keep
+everything up to date.
 
 Now, let's actually load in the data as a target. We'll create a new
 `tar_target()` that reads in the data using `readr::read_csv()`, using the
-`data_file` target as input. In the `_targets.R` file at the `list()` section at the
-bottom, add another `tar_target()` that looks like:
+`data_file` target as input. In the `_targets.R` file at the `list()` section at
+the bottom, add another `tar_target()` that looks like:
 
 ```{r}
 #| label: targets-read-data
@@ -643,8 +645,9 @@ library(tarchetypes)
 ```
 
 We don't have the `{tarchetypes}` package installed yet, so let's install it by
-going to the Console and using `use_package("tarchetypes")` from the `{usethis}` package. Because it is a
-required package for our targets pipeline, we consider it a build dependency.
+going to the Console and using `use_package("tarchetypes")` from the `{usethis}`
+package. Because it is a required package for our targets pipeline, we consider
+it a build dependency.
 
 ```{r}
 #| label: tarchetypes-deps
@@ -828,9 +831,9 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
 :   This removes the metadata of the specified targets (in
     `_targets/meta/meta`), but keeps the objects themselves (in
     `_targets/objects/`). This will tell `{targets}` that the targets are out of
-    date, since its metadata has been removed, even though the object
-    itself is present. You can use this like you would `select()`, by naming
-    the objects directly or using the `{tidyselect}` helpers. For example,
+    date, since its metadata has been removed, even though the object itself is
+    present. You can use this like you would `select()`, by naming the objects
+    directly or using the `{tidyselect}` helpers. For example,
     `tar_invalidate(everything())` will remove all metadata details for all
     targets in the pipeline, and `tar_invalidate(starts_with("data_"))` will
     remove all metadata details for targets that start with `data_`.
@@ -838,14 +841,16 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
 `tar_delete()`
 
 :   This deletes the stored objects (e.g. the `cv_risk` object) inside
-    `_targets/objects/`, but keeps the
-    metadata records. This is useful if you want to remove some data because it takes up
-    a lot of space, or, in the case of GDPR and privacy rules, you don't want to
-    store any sensitive personal health data in your project. Since the object is missing, `{targets}` will consider the target outdated and rerun it the next time you run the pipeline. Like
-    `tar_invalidate()`, you can use it with functions like `everything()` or
-    `starts_with()`. For example, `tar_delete(everything())` will delete all
-    stored objects in `_targets/objects/` and `tar_delete(starts_with("data_"))` will
-    delete all stored objects that start with `data_`.
+    `_targets/objects/`, but keeps the metadata records. This is useful if you
+    want to remove some data because it takes up a lot of space, or, in the case
+    of GDPR and privacy rules, you don't want to store any sensitive personal
+    health data in your project. Since the object is missing, `{targets}` will
+    consider the target outdated and rerun it the next time you run the
+    pipeline. Like `tar_invalidate()`, you can use it with functions like
+    `everything()` or `starts_with()`. For example, `tar_delete(everything())`
+    will delete all stored objects in `_targets/objects/` and
+    `tar_delete(starts_with("data_"))` will delete all stored objects that start
+    with `data_`.
 
 `tar_prune()`
 
