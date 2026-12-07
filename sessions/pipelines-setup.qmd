@@ -832,11 +832,15 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
     `_targets/meta/meta`), but keeps the objects themselves (in
     `_targets/objects/`). This will tell `{targets}` that the targets are out of
     date, since their metadata have been removed, even though the objects
-    themselves are present. You can use this like you would `select()`, by
-    naming the objects directly or using the `{tidyselect}` helpers. For
-    example, `tar_invalidate(everything())` will remove all metadata details for
-    all targets in the pipeline, and `tar_invalidate(starts_with("data_"))` will
-    remove all metadata details for targets that start with `data_`.
+    themselves are present.
+
+::: {.callout-tip}
+You can use this like you would `select()`, by naming the objects directly or
+using the `{tidyselect}` helpers. For example, `tar_invalidate(everything())`
+will remove all metadata details for all targets in the pipeline, and
+`tar_invalidate(starts_with("data_"))` will remove all metadata details for
+targets that start with `data_`.
+:::
 
 `tar_delete()`
 
@@ -846,11 +850,14 @@ book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-da
     of GDPR and privacy rules, you don't want to store any sensitive personal
     health data in your project. Since the object is missing, `{targets}` will
     consider the target outdated and rerun it the next time you run the
-    pipeline. Like `tar_invalidate()`, you can use it with functions like
-    `everything()` or `starts_with()`. For example, `tar_delete(everything())`
-    will delete all stored objects in `_targets/objects/` and
-    `tar_delete(starts_with("data_"))` will delete all stored objects that start
-    with `data_`.
+    pipeline.
+
+::: {.callout-tip}
+Like `tar_invalidate()`, you can use it with functions like `everything()` or
+`starts_with()`. For example, `tar_delete(everything())` will delete all stored
+objects in `_targets/objects/` and `tar_delete(starts_with("data_"))` will
+delete all stored objects that start with `data_`.
+:::
 
 `tar_prune()`
 
