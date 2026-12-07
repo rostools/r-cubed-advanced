@@ -709,10 +709,17 @@ empty Quarto file. How might we, for example, load the data? The pipeline has
 code that reads in the data as the `cv_risk` target, right? How can we use that
 in the Quarto document?
 
-Open up the `docs/report.qmd` file and go to the code chunk called `setup`
-(should look like `{r setup}`). If there isn't one, create a new code chunk with
-{{< var keybind.chunk >}} at the bottom of the file and name the code chunk
-`setup`.
+Open up the `docs/report.qmd` file and go to the code chunk called `setup`. It
+should look like this:
+
+````markdown {filename="docs/report.qmd"}
+```{{r}}
+#| label: setup
+```
+````
+
+If there isn't one, create a new code chunk with {{< var keybind.chunk >}} at
+the bottom of the file and name the code chunk `setup`.
 
 Since we'll be using some `{targets}` functions in this Quarto document, let's
 add `library(targets)` to the `setup` code chunk. Now, in order use the
@@ -721,7 +728,8 @@ in the the `_targets/` target "store" folder, we use `tar_read()` to read it in
 and assign it to the `cv_risk` object. It looks like:
 
 ````markdown {filename="docs/report.qmd"}
-```{{r setup}}
+```{{r}}
+#| label: setup
 library(targets)
 cv_risk <- tar_read(cv_risk)
 ```
@@ -748,7 +756,8 @@ So in the `setup` code chunk, we'll add the `tar_config_set()` line right after
 `here::here()` to point to `"_targets"` to point to the store.
 
 ````markdown {filename="docs/report.qmd"}
-```{{r setup}}
+```{{r}}
+#| label: setup
 library(targets)
 tar_config_set(store = here::here("_targets"))
 cv_risk <- tar_read(cv_risk)
