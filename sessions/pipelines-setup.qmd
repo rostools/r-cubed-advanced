@@ -503,7 +503,7 @@ to install the `{visNetwork}` package. You can say yes to that.
 We can also use {{< var keybind.targets-vis >}}, which is what we will use for
 the rest of the workflow rather than the Console command.
 
-The visualisation includes a legend that explains two things:
+The visualization includes a legend that shows the target's status and type. At this point, we see two entries:
 
 1. **Up to date**: The target has been run, and nothing it depends on has
    changed since. Running the pipeline again won't change it.
@@ -523,8 +523,7 @@ Walkthrough and explain the visualization. Take your time moving things around,
 zooming in and out, and clicking around.
 :::
 
-If you want to check which targets are outdated, i.e., they will be updated the
-next time you run the pipeline, we use:
+If you want to check which targets are outdated, we use:
 
 ```{r}
 #| label: outdated-targets
@@ -537,8 +536,8 @@ targets::tar_outdated()
 
 Or by using {{< var keybind.targets-outdated >}}.
 
-Whenever a target is outdated, it will be re-run automatically when you call
-`tar_make()`. So, this function is helpful to see, if you need to run your
+Whenever a target is outdated, it will be rerun when you call
+`tar_make()`. So, this function is helpful to see if you need to run your
 pipeline again to keep everything up to date.
 
 Now, let's actually load in the data as a target. We'll create a new
