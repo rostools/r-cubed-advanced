@@ -130,7 +130,7 @@ your data. Each "flow" from data to the desired product has specific actions
 that need to happen.
 
 Now that you've seen how it is conceptually drawn out, you have some initial
-tasks to work towards in your pipeline. In this session, we will setup up and
+tasks to work towards in your pipeline. In this session, we will set up and
 design the pipeline so that we can eventually build up the actions
 piece-by-piece to go from data to final product.
 
@@ -143,7 +143,7 @@ used, well-designed, and maintained one is called `{targets}`. This package
 allows you to explicitly set "targets" (objects like the table or figure) you
 want to create as part of the pipeline. `{targets}` will then track all your
 targets for you and track how they are connected (i.e., which target output is
-input to another target and which target need to be updated when you make
+input to another target and which targets need to be updated when you make
 changes to your pipeline).
 
 ::: {.callout-note collapse="true"}
@@ -256,7 +256,7 @@ simple_plot <- create_plot(processed_data)
 
 In the function-oriented workflow, each function takes an input and contains all
 the code to create one result as its output. For example, the `create_plot()`
-function above, takes the processed data and outputs a simple plot from it.
+function above takes the processed data and outputs a simple plot from it.
 
 If you've taken the [intermediate R
 workshop](https://r-cubed-intermediate.rostools.org/), you'll notice that this
@@ -510,7 +510,7 @@ The visualisation includes a legend that explains two things:
 2. **Regular target**: A target that you defined in your pipeline with
    `tar_target()`.
 
-Besides targets, the visualisation can also show "global objects". These are
+Besides targets, the visualization can also show "global objects". These are
 objects that your pipeline uses but are defined outside of it, like functions or
 variables. `{targets}` tracks these objects too. If you change a global object,
 any targets that depend on it become outdated and will be updated the next time
@@ -519,7 +519,7 @@ you run your pipeline.
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
 
-Walkthrough and explain the visualisation. Take your time moving things around,
+Walkthrough and explain the visualization. Take your time moving things around,
 zooming in and out, and clicking around.
 :::
 
@@ -582,7 +582,7 @@ We use `show_col_types = FALSE` to suppress the message explaining which columns
 ✔ ended pipeline [234ms, 1 completed, 1 skipped]
 ```
 
-After it runs, check the visualisation of it with
+After it runs, check the visualization of it with
 {{< var keybind.targets-vis >}}. You can now see that there are two targets,
 with an arrow from `file` to `cv_risk`.
 
