@@ -15,9 +15,9 @@ way, such as by working on a real-world project with other learners. This is
 useful when its done shortly after learning the material.
 
 So this project work is meant to be a way to reinforce what you learned during
-the workshop, but in a more relaxed and collaborative setting. The teachers
-and helpers are available to answer questions, help you out, and give guidance
-as needed.
+the workshop, but in a more relaxed and collaborative setting. The teachers and
+helpers are available to answer questions, help you out, and give guidance as
+needed.
 
 For this project, as a team (of at least two people) you will do a simple data
 analysis on a dataset (see below), use Git and GitHub to collaborate together,
@@ -25,10 +25,10 @@ write an HTML document as a report, and create a `{targets}` pipeline to ensure
 the analysis is reproducible. You will work on this project during the last
 session of the workshop.
 
-Depending on time, at the end of the session, the lead teacher will do a
-brief "test" of every team's analysis by downloading your project from GitHub
-and running the `{targets}` pipeline to see if it works correctly and produces
-the intended output.
+Depending on time, at the end of the session, the lead teacher will do a brief
+"test" of every team's analysis by downloading your project from GitHub and
+running the `{targets}` pipeline to see if it works correctly and produces the
+intended output.
 
 ## Specific tasks
 
