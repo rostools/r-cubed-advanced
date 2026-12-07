@@ -685,9 +685,11 @@ in the Quarto document?
 Open up the `docs/report.qmd` file and go to the code chunk called `setup`. It
 should look like this:
 
+````markdown {filename="docs/report.qmd"}
 ```{{r}}
 #| label: setup
 ```
+````
 
 If there isn't one, create a new code chunk with {{< var keybind.chunk >}} at
 the bottom of the file and name the code chunk `setup`.
