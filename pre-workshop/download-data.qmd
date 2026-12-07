@@ -12,7 +12,7 @@ library(downlit)
 You'll be using a synthetic dataset (generated from real data) during the
 code-along portion of the workshop. This dataset is an openly licensed dataset
 from Zenodo with data on basic clinical characteristics and disease
-status [@CSD2026]. You can check out this [dataset on
+status\ [@CSD2026]. You can check out this [dataset on
 Zenodo](https://zenodo.org/records/22996512) for more details about it.
 
 Unlike the [intermediate workshop](https://r-cubed-intermediate.rostools.org),
