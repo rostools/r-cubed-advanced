@@ -728,7 +728,7 @@ in the the `_targets/` target "store" folder, we use `tar_read()` to read it in
 and assign it to the `cv_risk` object. It looks like:
 
 ````markdown {filename="docs/report.qmd"}
-```{r}
+```{{r}}
 #| label: setup
 library(targets)
 cv_risk <- tar_read(cv_risk)
@@ -756,7 +756,7 @@ So in the `setup` code chunk, we'll add the `tar_config_set()` line right after
 `here::here()` to point to `"_targets"` to point to the store.
 
 ````markdown {filename="docs/report.qmd"}
-```{r}
+```{{r}}
 #| label: setup
 library(targets)
 tar_config_set(store = here::here("_targets"))
