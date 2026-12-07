@@ -473,7 +473,7 @@ all the files inside, as they don't need to be tracked. While `{targets}`
 recommends committing `_targets/meta/meta` into the Git history, in the context
 of this workshop, we will tell Git to ignore it. That's because it can lead to
 some confusion about what it contains and how to use it when working with
-others. So let's use `use_git_ignore()` from the `usethis` package to ignore it.
+others. So let's use `use_git_ignore()` from the `{usethis}` package to ignore it.
 
 ```{r}
 #| label: git-ignore-targets-meta
@@ -497,7 +497,7 @@ targets::tar_visnetwork()
 
 ::: callout-note
 If this is your first time visualizing a targets pipeline, you might be prompted
-to install the `visNetwork` package. You can say yes to that.
+to install the `{visNetwork}` package. You can say yes to that.
 :::
 
 We can also use {{< var keybind.targets-vis >}}, which is what we will use for
@@ -644,7 +644,7 @@ library(tarchetypes)
 ```
 
 We don't have the `{tarchetypes}` package installed yet, so let's install it by
-going to the Console and using `use_package("tarchetypes")`. Because it is a
+going to the Console and using `use_package("tarchetypes")` from the `{usethis}` package. Because it is a
 required package for our targets pipeline, we consider it a build dependency.
 
 ```{r}
