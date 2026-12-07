@@ -15,7 +15,7 @@ way, such as by working on a real-world project with other learners. This is
 useful when its done shortly after learning the material.
 
 So this project work is meant to be a way to reinforce what you learned during
-the workshop, but in a more relaxed and collaborative setting. The instructors
+the workshop, but in a more relaxed and collaborative setting. The teachers
 and helpers are available to answer questions, help you out, and give guidance
 as needed.
 
@@ -25,7 +25,7 @@ write an HTML document as a report, and create a `{targets}` pipeline to ensure
 the analysis is reproducible. You will work on this project during the last
 session of the workshop.
 
-Depending on time, at the end of the session, the lead instructor will do a
+Depending on time, at the end of the session, the lead teacher will do a
 brief "test" of every team's analysis by downloading your project from GitHub
 and running the `{targets}` pipeline to see if it works correctly and produces
 the intended output.
@@ -239,7 +239,7 @@ workshop, but in a more relaxed and collaborative setting.
 
 ## How will the project be tested?
 
-Depending on time, the lead instructor will run these commands to test your
+Depending on time, the lead teacher will run these commands to test your
 project:
 
 ```r

@@ -32,7 +32,7 @@ into the `{targets}` pipeline.
 ## :book: Reading task: Run many logistic regression models with functional programming
 
 ::: {.callout-note collapse="true"}
-## :teacher: Instructor note
+## :teacher: Teacher note
 
 Reinforce the concept of functional programming by briefly going over:
 
