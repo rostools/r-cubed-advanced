@@ -1,12 +1,9 @@
-1. Describe the computational meaning of *pipeline* and how pipelines are often
-   used in research.
-2. Explain the difference between a "function-oriented" workflow and a
-   "script-oriented" workflow, and why the function-based approach is a more
-   powerful approach to doing analyses.
-3. Describe a design-driven approach to building the pipeline step by step, to
-   help manage complexity and help you focus on testing and building the
-   pipeline at each stage.
-4. Setup an analysis pipeline using `{targets}` that clearly defines each step
-   of your analysis---from raw data to finished manuscript---that makes updating
-   your analysis by you or your collaborators as simple as running a single
-   function.
+1. Describe what a *computational pipeline* is and how pipelines are often used
+   in research.
+2. Explain how a "function-oriented" workflow differs from a "script-oriented"
+   one, and why functions are a more powerful approach to doing analyses.
+3. Describe a design-driven approach to building a pipeline step by step,
+   testing each stage as you go.
+4. Use `{targets}` to set up a pipeline that can define each step of your
+   analysis---from raw data to finished manuscript---so you or your
+   collaborators can update it with a single function.
