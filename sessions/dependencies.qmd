@@ -306,8 +306,8 @@ workflow dependency is:
 - If you *only* ever use functions from a package in the Console, then it is
   probably a *workflow* dependency.
 
-So, now we know that the dependencies we just added are actually
-build dependencies, since we use them directly in our project (in
+So, now we know that the dependencies we just added are actually build
+dependencies, since we use them directly in our project (in
 `data-raw/cv-risk.R`) to process the data.
 
 The way you add packages to the `DESCRIPTION` file is slightly different
