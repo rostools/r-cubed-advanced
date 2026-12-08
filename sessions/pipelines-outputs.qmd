@@ -264,8 +264,8 @@ Complete these tasks:
    non-base R functions used inside your function must have the package name
    appended to them.
 
-4. Run `use_package()` for the (1) package you used inside your function that is
-   not already in the `DESCRIPTION` file.
+4. Run `use_package()` for every package you used inside your function that is
+   not already in the `DESCRIPTION` file, e.g. `{dplyr}`.
 
 5. Style the code using {{< var keybind.styler >}} to make sure it is formatted
    correctly.
