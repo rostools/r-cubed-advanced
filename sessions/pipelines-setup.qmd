@@ -46,7 +46,7 @@ data processing stage.
 1. Take about 1 minute to think about the workflow you use. Try to think of the
    *exact* steps you need to take, what *exactly* you do, and how long that
    usually takes.
-2. For 6 minutes, share and discuss your thoughts in with your neighbour. How do
+2. For 6 minutes, share and discuss your thoughts with your neighbour. How do
    your experiences compare to each other?
 3. For the remaining time, we'll briefly share with everyone what they've
    thought and discussed.
@@ -106,8 +106,9 @@ we'll just call "products") that you almost always have in a research paper:
    mean, standard deviation, or counts of basic discrete data (like treatment
    group). Usually this is a "table 1" in the paper.
 2. One or more figures showing some basic distributions or charts of the main
-   variables of interest, such boxplots or scatterplots of the outcomes with the
-   predictors. This is usually "figure 1" or another early figure in the paper.
+   variables of interest, such as boxplots or scatterplots of the outcomes with
+   the predictors. This is usually "figure 1" or another early figure in the
+   paper.
 3. Lastly, the paper, i.e., the text, with the above table and figure included.
 
 Let's break this down visually in @fig-pipeline-schematic:
@@ -154,8 +155,8 @@ dependency. Because it is directly used to run analyses and process the data, it
 would be a build dependency.
 :::
 
-First, we need to install and add `{targets}` to our dependencies. Since
-`{targets}` is a build dependency, we'll add it to the `DESCRIPTION` file with:
+`{targets}` is a build dependency, so let's add it to the `DESCRIPTION` file
+with:
 
 ```{r}
 #| label: add-targets-as-dep
@@ -165,6 +166,11 @@ First, we need to install and add `{targets}` to our dependencies. Since
 
 use_package("targets")
 ```
+
+::: {.callout-note}
+If you don't have the package installed yet, `use_package()` will ask if you
+want to install it. Say yes to install it.
+:::
 
 Now that it's added as a dependency, let's set up our project to start using
 `{targets}`! There's a handy helper function that does this for us:
@@ -190,9 +196,9 @@ history** with {{< var keybind.git >}}.
 ## :teacher: Teacher note
 
 Let them read it before going over it again to reinforce the function-oriented
-workflows and how `{targets}` and the `tar_target()` work. In particular
-emphasise the relationship between the `{targets}` `list(tar_target(...), ...)`,
-the function-oriented workflow, and the graph.
+workflows and how `{targets}` and `tar_target()` work. In particular emphasise
+the relationship between the `{targets}` `list(tar_target(...), ...)`, the
+function-oriented workflow, and the graph.
 :::
 
 For this reading task, you'll take a look at what `_targets.R` contains. So,
@@ -233,7 +239,7 @@ tar_target(
 
 What this means is that `{targets}` follows a ["function-oriented"
 workflow](https://books.ropensci.org/targets/functions.html#problems-with-script-based-workflows),
-not a "script-based" workflow. What's the difference? In a script-oriented
+not a "script-based" workflow. What's the difference? In a script-based
 workflow, each R file/script is run in a specific order. As a result, you might
 end up with a "main" R file that has code that looks like:
 
@@ -265,7 +271,7 @@ are so many advantages to this type of workflow which is why many powerful R
 packages are designed around making use of it.
 
 If we take the same code as above and convert it into the `{targets}` format,
-the end of `_targets.R` would like this:
+the end of `_targets.R` would look like this:
 
 ```{r}
 #| label: admin-show-tar-targets
@@ -346,9 +352,8 @@ diagrams that explicitly show the steps (the functions) that transform one
 object to another.
 :::
 
-Now that we've conceptually read about how `{targets}` works, let's take a big
-step back and first graphically design our own pipeline. As we saw in
-@fig-pipeline-schematic, we will build a pipeline with three "products":
+Now, let's start designing our own pipeline, starting from the three products
+from earlier in @fig-pipeline-schematic:
 
 1. A table of basic descriptive statistics, which we'll call
    `table_descriptive_stats`.
@@ -385,16 +390,20 @@ graph BT
     plot_counts -->|"?"| report
 ```
 
-Now, in order to make the table and figure, we need the data! Unlike the table
-and the figure that have their own boxes in the diagram, data actually has two:
-One for the data in the file, and one for data loaded into R. Let's add these as
-well as including the (potential) functions that will create each product/box in
-the design. Between the boxes, as labels to the arrows, are the names of the
-functions we'll eventually create that will make the products.
+Now that we've sketched out our three products, it might become clear that we're
+missing something essential: Both the table and the plot need data! Let's draw a
+box for our loaded data, calling it `cv_risk`. We can connect it to the table
+and the plot boxes with arrows and write out the functions that will create the
+outputs from the data, `create_table_descriptive_stats()` and
+`create_plot_counts()`.
+
+But how do we get the loaded data? We need a data file. So, we'll add a final
+box called `data_file` and add the file path to it. We'll connect it to our
+loaded data object `cv_risk` with a function, `read_csv()`.
 
 ```{mermaid}
 %%| label: fig-backward-data
-%%| fig-cap: Add the data file and loaded data to the pipeline design
+%%| fig-cap: Add the data file and loaded data to the pipeline design.
 %%| fig-alt: Two new boxes for the file and loaded data added that connect with
 %%|   arrows to the table and figure.
 
@@ -406,23 +415,17 @@ graph BT
     plot_counts -->|"?"| report
 ```
 
-This is our starting point for building up the pipeline. When we get to adding
-analysis products, you'll get a chance to brainstorm a design for adding new
-analysis products to the pipeline. In this session, we'll add the final `report`
-product and read in the `cv_risk` data into the targets pipeline as well as
-loading the data in the `docs/report.qmd` file.
+This is the initial version of our pipeline, clearly showing how the input and
+output relate to each other.
+
+In this session, we'll build the data boxes (`data_file` and `cv_risk`) as well
+as connect them to an initial report (`report`).
 
 ## Building up our first target
 
-The very first target we want to create is to load in data from a file. So let's
-add it as a step in the `{targets}` pipeline. Open up the `_targets.R` file and
-go to the end of the file, where the `list()` and `tar_target()` code is found.
-Delete all but one of the `tar_target()` inside the `list()`.
-
-To track the actual data file, we will need to create a pipeline target that
-defines the location of our file by using the argument `format = "file"`. This
-tells `{targets}` that the target is a file and to keep track of the file itself
-to watch for changes to it.
+Our first target is the data file itself. Open `_targets.R` and, in the `list()`
+at the end, delete all but one `tar_target()`. Change its `name` and `command`,
+and add `format = "file"` so `{targets}` tracks the file:
 
 ```{r}
 #| label: targets-data-path
@@ -438,7 +441,7 @@ list(
 )
 ```
 
-Let's run `{targets}` to see what happens! You can either use
+Let's run our pipeline to see what happens! You can either use
 {{< var keybind.targets-make >}} or run this code in the Console:
 
 ```{r}
@@ -449,8 +452,7 @@ Let's run `{targets}` to see what happens! You can either use
 targets::tar_make()
 ```
 
-For the rest of the workshop we will use {{< var keybind.targets-make >}} (the
-"foreground" one) rather than the function in the Console.
+From here on, we'll use the keybindings rather than the Console functions.
 
 After running it, you should see in one of RStudio's panes something that looks
 like:
@@ -463,18 +465,10 @@ like:
 ✔ ended pipeline [123ms, 1 completed, 0 skipped]
 ```
 
-This tells us that the target called `data_file` has been run. Since we only
-have one target, that's all that `{targets}` could run.
-
-We also see that a new folder has been created called `_targets/`. Inside this
-folder `{targets}` keeps all of the output from running the code in
-`_targets.R`. It comes with its own `.gitignore` file so that you don't track
-all the files inside, as they don't need to be tracked. While `{targets}`
-recommends committing `_targets/meta/meta` into the Git history, in the context
-of this workshop, we will tell Git to ignore it. That's because it can lead to
-some confusion about what it contains and how to use it when working with
-others. So let's use `use_git_ignore()` from the `{usethis}` package to ignore
-it.
+This tells us the `data_file` target has been run. Its output and metadata are
+stored in a new `_targets/` folder, called the "data store", which comes with
+its own `.gitignore`. `{targets}` recommends committing `_targets/meta/meta`,
+but in this workshop we'll ignore it to avoid confusion when collaborating:
 
 ```{r}
 #| label: git-ignore-targets-meta
@@ -484,9 +478,8 @@ it.
 use_git_ignore("_targets/meta/meta")
 ```
 
-We can visualize our pipeline now too! This can be useful as you add more and
-more targets. We will (likely) need to install an extra package (done
-automatically):
+We can visualize the pipeline with {{< var keybind.targets-vis >}} or with this
+function:
 
 ```{r}
 #| label: visualize-targets
@@ -496,36 +489,39 @@ automatically):
 targets::tar_visnetwork()
 ```
 
-::: callout-note
+::: {.callout-note}
 If this is your first time visualizing a targets pipeline, you might be prompted
 to install the `{visNetwork}` package. You can say yes to that.
 :::
 
-We can also use {{< var keybind.targets-vis >}}, which is what we will use for
-the rest of the workflow rather than the Console command.
+::: {.callout-note collapse="true"}
+## :teacher: Teacher note
 
-The visualization includes a legend that shows the target's status and type. At
-this point, we see two entries:
+Walk through and explain the visualization. Take your time moving things around,
+zooming in and out, and clicking around.
+:::
+
+The visualization shows us our pipeline targets and will become more useful as
+the pipeline grows. It includes a legend that shows the target's status and
+type. At this point, we see two entries:
 
 1. **Up to date**: The target has been run, and nothing it depends on has
    changed since. Running the pipeline again won't change it.
 2. **Regular target**: A target that you defined in your pipeline with
    `tar_target()`.
 
+::: {.callout-note}
 Besides targets, the visualization can also show "global objects". These are
 objects that your pipeline uses but are defined outside of it, like functions or
 variables. `{targets}` tracks these objects too. If you change a global object,
 any targets that depend on it become outdated and will be updated the next time
 you run your pipeline.
-
-::: {.callout-note collapse="true"}
-## :teacher: Teacher note
-
-Walkthrough and explain the visualization. Take your time moving things around,
-zooming in and out, and clicking around.
 :::
 
-If you want to check which targets are outdated, we use:
+When you run the pipeline, `{targets}` skips any target that is up to date and
+only updates the outdated ones. A target is outdated if it hasn't been run yet,
+or if its code or anything it depends on has changed since it last ran. To list
+the outdated targets, use {{< var keybind.targets-outdated >}} or:
 
 ```{r}
 #| label: outdated-targets
@@ -536,16 +532,9 @@ If you want to check which targets are outdated, we use:
 targets::tar_outdated()
 ```
 
-Or by using {{< var keybind.targets-outdated >}}.
-
-Whenever a target is outdated, it will be rerun when you call `tar_make()`. So,
-this function is helpful to see if you need to run your pipeline again to keep
-everything up to date.
-
-Now, let's actually load in the data as a target. We'll create a new
-`tar_target()` that reads in the data using `readr::read_csv()`, using the
-`data_file` target as input. In the `_targets.R` file at the `list()` section at
-the bottom, add another `tar_target()` that looks like:
+Now, let's load the data as a target. Go to the `_targets.R` file and add
+another `tar_target()` after our `data_file` target that reads `data_file` with
+`readr::read_csv()`:
 
 ```{r}
 #| label: targets-read-data
@@ -565,15 +554,12 @@ list(
 )
 ```
 
-Notice we use `readr::` with the `::`. That's because we don't want to load it
-with `library()` and instead explicitly tell R which package to get the function
-from. Especially in the context of `{targets}`, using the explicit namespacing
-(using `::`) for functions can substantially reduce bugs and issues when
-building and running pipelines.
+We use `readr::` to be explicit about where the function comes from, which can
+reduce bugs in pipelines. `show_col_types = FALSE` suppresses `{readr}`'s
+message about the columns that it reads into R.
 
-We use `show_col_types = FALSE` to suppress the message explaining which columns
-`{readr}` is reading into R. Now, let's run `{targets}` again using
-{{< var keybind.targets-make >}}. It should now also show something like:
+Run the pipeline again with {{< var keybind.targets-make >}}. It should now show
+something like:
 
 <!-- TODO: Update these numbers -->
 
@@ -583,24 +569,18 @@ We use `show_col_types = FALSE` to suppress the message explaining which columns
 ✔ ended pipeline [234ms, 1 completed, 1 skipped]
 ```
 
-After it runs, check the visualization of it with
-{{< var keybind.targets-vis >}}. You can now see that there are two targets,
-with an arrow from `data_file` to `cv_risk`.
+Now, we can check the visualization again with {{< var keybind.targets-vis >}}.
+There are now two targets, with an arrow from `data_file` to `cv_risk`.
 
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
 
-Walkthrough this again, this time showing the new target that was added and the
+Walk through this again, this time showing the new target that was added and the
 arrow between the targets.
 :::
 
-How can we access that new `cv_risk` data that `{targets}` created? For that, we
-use the function `targets::tar_read()`. `{targets}` stores the output of each
-target in its own internal storage system, which is kept in the `_targets/`
-folder. So when we use `targets::tar_read()`, we access any stored target items
-using syntax like we would with `{dplyr}`, without quotes.
-
-So in the Console, let's see how our data looks like by running:
+To read the output of targets, `{targets}` provides the function `tar_read()`
+which we can use with the target name unquoted:
 
 ```{r}
 #| label: read-cv-risk-target
@@ -617,26 +597,18 @@ targets::tar_read(cv_risk)
 readr::read_csv(here::here("data/cv-risk.csv"), show_col_types = FALSE)
 ```
 
-We use this syntax whenever we want to output or print a target object,
-including for tables and figures.
+This works for any target, including the tables and figures we'll make later.
 
-We're now ready to start building our first item/product! But first, since we
-finished writing some code, let's style `_targets.R` using
-{{< var keybind.styler >}}. Before continuing, let's commit the changes we've
-made (including the files in the `_targets/` folder) by putting it to the Git
-history with {{< var keybind.git >}}. Then push the changes to GitHub.
+Before continuing, style `_targets.R` with {{< var keybind.styler >}}, commit
+the changes to the Git history with {{< var keybind.git >}}, and push to GitHub.
 
-## Adding Quarto as a target
+## Adding a Quarto target
 
-Now, let's create the "end product": the report. But, how do we add a Quarto
-file as a target? If we try to look through the `{targets}` documentation, we'll
-find a reference to a helper package called `{tarchetypes}`. `{tarchetypes}`
-contains functions that make it easier to add specific types of files as
-targets, including Quarto files.
-
-Open up the `_targets.R` file. You can see at the top of the `_targets.R` file
-that there is a commented out line for loading the `{tarchetypes}` package. So
-let's uncomment that line so that it looks like this now:
+Now, we'll add an initial version of our "end product": the report. To add the
+report, which will be a Quarto document, as a target, we need to use the
+`{tarchetypes}` package, a companion package with helpers for specific file
+types like Quarto. Uncomment its `library()` line at the top of `_targets.R`
+like so:
 
 ```r {filename="_targets.R"}
 # Load packages required to define the pipeline:
@@ -644,10 +616,7 @@ library(targets)
 library(tarchetypes)
 ```
 
-We don't have the `{tarchetypes}` package installed yet, so let's install it by
-going to the Console and using `use_package("tarchetypes")` from the `{usethis}`
-package. Because it is a required package for our targets pipeline, we consider
-it a build dependency.
+Add `{tarchetypes}` as a build dependency, as we've done previously:
 
 ```{r}
 #| label: tarchetypes-deps
@@ -657,12 +626,10 @@ it a build dependency.
 use_package("tarchetypes")
 ```
 
-Now, let's go back to the `_targets.R` file and go to the bottom of the file
-with the `list()` of `tar_target()` items. We will now add the new item for
-rendering the Quarto file that is called `tar_quarto()`. Like `tar_target()`,
-this takes a `name` argument. But unlike having a `command` argument like in
-`tar_target()`, `tar_quarto()` takes a `path` argument where you write the file
-path to the Quarto file. Let's add it:
+Now, let's add the Quarto target which has a slightly different syntax than the
+targets from the `{targets}` package. At the bottom of `_targets.R`, add
+`tar_quarto()`. It takes a `name` argument like our other targets, and then it
+takes a `path` to the Quarto file instead of a `command`:
 
 ```{r}
 #| label: report-as-target
@@ -678,15 +645,13 @@ list(
 )
 ```
 
-Let's run `targets::tar_make()` with {{< var keybind.targets-make >}} to build
-the Quarto document. However, if you haven't installed the `{quarto}` R package
-yet, you will get an error.
+Build the pipeline with {{< var keybind.targets-make >}}. If you don't have the
+`{quarto}` R package installed yet, you will get an error.
 
 <!-- TODO: Confirm error message -->
 
-So let's install the `{quarto}` R package to help `{targets}` connect to the
-Quarto file. Again, because this is required by the `{targets}` pipeline, this
-is a build dependency.
+`{tarchetypes}` needs `{quarto}` to render Quarto files, so let's add it as a
+build dependency too:
 
 ```{r}
 #| label: quarto-deps
@@ -696,21 +661,16 @@ is a build dependency.
 use_package("quarto")
 ```
 
-Let's build the pipeline with {{< var keybind.targets-make >}} again. It should
-work! :tada: Let's also check the visualization of the pipeline with
-{{< var keybind.targets-vis >}}. You should now see the `report` target at the
-end of the pipeline. Notice how `report` isn't connected to `cv_risk`. Let's
-connect them.
+Build the pipeline again with {{< var keybind.targets-make >}}. It should work!
+:tada: Let's take a look at the visualization ({{< var keybind.targets-vis >}}).
+We'll see that the `report` target is now at the end of the pipeline, but it
+isn't connected to `cv_risk` yet. Let's connect them.
 
 ## Including target output in a Quarto document
 
-We haven't added anything to the `docs/report.qmd` file yet. It's basically an
-empty Quarto file. How might we, for example, load the data? The pipeline has
-code that reads in the data as the `cv_risk` target, right? How can we use that
-in the Quarto document?
-
-Open up the `docs/report.qmd` file and go to the code chunk called `setup`. It
-should look like this:
+`docs/report.qmd` is still mostly empty. To use `cv_risk` in it, we use
+`tar_read()`, just like in the Console. Open `docs/report.qmd` and find the code
+chunk called `setup`. It should look like this:
 
 ````markdown {filename="docs/report.qmd"}
 ```{{r}}
@@ -719,13 +679,10 @@ should look like this:
 ````
 
 If there isn't one, create a new code chunk with {{< var keybind.chunk >}} at
-the bottom of the file and name the code chunk `setup`.
+the beginning of the file and name the chunk `setup`.
 
-Since we'll be using some `{targets}` functions in this Quarto document, let's
-add `library(targets)` to the `setup` code chunk. Now, in order use the
-`cv_risk` data that we added to the `_targets.R` pipeline, which has been stored
-in the the `_targets/` target "store" folder, we use `tar_read()` to read it in
-and assign it to the `cv_risk` object. It looks like:
+Add `library(targets)` to the `setup` chunk and use `tar_read()` to load
+`cv_risk` from the store:
 
 ````markdown {filename="docs/report.qmd"}
 ```{{r}}
@@ -735,25 +692,13 @@ cv_risk <- tar_read(cv_risk)
 ```
 ````
 
-Let's try to render this right now by using {{< var keybind.render >}}. We will
-likely get an error saying something about not finding the `{targets}` "store".
-This is because when we use a `{targets}` function like `tar_read()` in a Quarto
-document, Quarto will look for a folder called `_targets/` in the same folder
-that the Quarto document is in (which is where the R session is created in).
-When we render a Quarto document, the default location for the R session is the
-folder where the Quarto file is located, which is `docs/`. We don't have a
-folder called `docs/_targets/`. Instead, `_targets/` is in the root of the
-project.
+Let's try to render this with {{< var keybind.render >}}. We'll likely get an
+error about not finding the `{targets}` "store". This is because Quarto runs R
+from the `docs/` folder and looks for `docs/_targets/`, but the store is in the
+project root.
 
-So we have to tell `{targets}` where to find the store, which we can do by using
-`targets::tar_config_set()`. This function allows us to set various
-configuration options for `{targets}`. One of these options is `store`, which we
-can use to tell `{targets}` where the `_targets/` store is located relative to
-the Quarto file.
-
-So in the `setup` code chunk, we'll add the `tar_config_set()` line right after
-`library(targets)`. Since the Quarto file is in the `docs/` folder, we can use
-`here::here()` to point to `"_targets"` to point to the store.
+To fix this, tell `{targets}` where the store is with `tar_config_set()`, using
+`here::here()` to point to the project root:
 
 ````markdown {filename="docs/report.qmd"}
 ```{{r}}
@@ -764,16 +709,12 @@ cv_risk <- tar_read(cv_risk)
 ```
 ````
 
-Let's try to render the file now with {{< var keybind.render >}}. It should work
-now without any errors! :tada: Great! Now let's run our pipeline again with
-{{< var keybind.targets-make >}}.
+Render again with {{< var keybind.render >}}. It should work now! :tada: Run the
+pipeline with {{< var keybind.targets-make >}} and check the visualization with
+{{< var keybind.targets-vis >}}: `report` is now connected to `cv_risk`!
 
-When we run the pipeline with the Quarto target in it, we'll see that a new file
-is created in the `docs/` folder. When we use
-`targets::tar_config_set(store = ...)`, it creates a new file called
-`_targets.yaml` that tells `{targets}` where to find the store. We don't really
-need to track these files as they are automatically created, so let's tell Git
-to ignore them.
+Running the pipeline again also created some files we don't need to track.
+Calling `tar_config_set()` created `docs/_targets.yaml`, so let's ignore it:
 
 ```{r}
 #| label: gitignore-targets-yaml
@@ -783,11 +724,9 @@ to ignore them.
 use_git_ignore("_targets.yaml")
 ```
 
-We also have several files that are created that we don't need to track, like
-the HTML files and the `docs/report_html/` folder. Since these two are
-automatically generated when we run the `{targets}` pipeline, let's ignore them
-too. We can use `*` to tell `.gitignore` to ignore all folders that end with
-`_files` or `.html`:
+Rendering the Quarto report also created an HTML file and the
+`docs/report_files/` folder, so let's ignore everything ending in `_files` or
+`.html`:
 
 ```{r}
 #| label: gitignore-html-output
@@ -798,14 +737,10 @@ use_git_ignore("*_files")
 use_git_ignore("*.html")
 ```
 
-Great! Let's check the visualization again with {{< var keybind.targets-vis >}}.
-The box for the `report` should now be connected to the `cv_risk` box. To end,
-let's commit the changes we've made to our project into the Git history with
-{{< var keybind.git >}} and push to GitHub.
+Commit the changes with {{< var keybind.git >}} and push to GitHub.
 
-Returning to our diagram, we can fill in some more details as we've built up
-some pieces of it. Importantly, we know about using `targets::tar_read()` to
-read target output within our Quarto document.
+We can now update our pipeline diagram to include `tar_read()` as the way target
+output gets into the report:
 
 ```{mermaid}
 %%| label: fig-start-end-done
@@ -832,7 +767,7 @@ graph BT
 Sometimes you need to start from the beginning and clean everything up because
 there's an issue that you can't seem to fix. In this case, `{targets}` has a few
 functions to help out. Here are four that you can use to delete stuff (also
-[described on the targets
+[described in the targets
 book](https://books.ropensci.org/targets/data.html#cleaning-up-local-internal-data-files)):
 
 `tar_invalidate()`
@@ -898,7 +833,7 @@ delete all stored objects that start with `data_`.
   list outdated items with `targets::tar_outdated()`.
 
 - Use `targets::tar_read()` to access saved pipeline outputs, whether in the
-  Console or in Quarto documents pipeline outputs.
+  Console or in Quarto documents.
 
 - Include Quarto documents in the pipeline by using `{tarchetypes}` and
   `tar_quarto()`.
