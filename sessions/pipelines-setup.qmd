@@ -457,12 +457,10 @@ From here on, we'll use the keybindings rather than the Console functions.
 After running it, you should see in one of RStudio's panes something that looks
 like:
 
-<!-- TODO: Update this output from targets -->
-
 ```text
 + data_file dispatched
-✔ data_file completed [4ms, 24.28 kB]
-✔ ended pipeline [123ms, 1 completed, 0 skipped]
+✔ data_file completed [4ms, 55.35 kB]
+✔ ended pipeline [140ms, 1 completed, 0 skipped]
 ```
 
 This tells us the `data_file` target has been run. Its output and metadata are
@@ -565,8 +563,8 @@ something like:
 
 ```text
 + cv_risk dispatched
-✔ cv_risk completed [109ms, 4.88 kB]
-✔ ended pipeline [234ms, 1 completed, 1 skipped]
+✔ cv_risk completed [445ms, 15.50 kB]
+✔ ended pipeline [550ms, 1 completed, 1 skipped]
 ```
 
 Now, we can check the visualization again with {{< var keybind.targets-vis >}}.
