@@ -27,7 +27,7 @@ into the `{targets}` pipeline.
 
 {{< include /includes/objectives/_many-models.qmd >}}
 
-{{< text_snippet review_note >}}
+{{< include /includes/_review-activity.qmd >}}
 
 ## :book: Reading task: Run many logistic regression models with functional programming
 
@@ -335,7 +335,7 @@ list(
   # ...,
   tar_target(
     name = model_results,
-    command = create_model_results(lipidomics)
+    command = fit_all_models(cv_risk)
   )
 )
 ```
