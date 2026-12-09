@@ -503,17 +503,20 @@ The visualization shows us our pipeline targets and will become more useful as
 the pipeline grows. It includes a legend that shows the target's status and
 type. At this point, we see two entries:
 
-1. **Up to date**: The target has been run, and nothing it depends on has
-   changed since. Running the pipeline again won't change it.
-2. **Regular target**: A target that you defined in your pipeline with
-   `tar_target()`.
+1. **Up to date** (dark green): The target has been run, and nothing it depends
+   on has changed since. Running the pipeline again won't change it.
+2. **Regular target** (circle shape): A named target that you defined in your
+   pipeline with `tar_target()`.
 
 ::: {.callout-note}
-Besides targets, the visualization can also show "global objects". These are
-objects that your pipeline uses but are defined outside of it, like functions or
-variables. `{targets}` tracks these objects too. If you change a global object,
-any targets that depend on it become outdated and will be updated the next time
-you run your pipeline.
+At this point, you might think: "what's a irregular target then?". Besides named
+targets, the visualization can also show functions that are used within your
+pipeline. They will have a different shape than the regular targets. We'll see
+examples of this later in the workshop.
+
+The visualization can also show "global objects". These are objects that your
+pipeline uses but are defined outside of it, like functions or variables.
+`{targets}` tracks these objects too.
 :::
 
 When you run the pipeline, `{targets}` skips any target that is up to date and
