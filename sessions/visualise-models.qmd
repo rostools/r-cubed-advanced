@@ -13,17 +13,17 @@ execute:
 
 source(here::here("R/functions.R"))
 extract_functions_from_qmd()
+source(here::here("R/workshop-functions.R"))
 library(tidyverse)
-lipidomics <- read_csv(here::here("data/lipidomics.csv")) |>
-  clean()
-
-model_results <- create_model_results(lipidomics)
+cv_risk <- read_csv(here::here("data/cv-risk.csv"))
+model_results <- fit_all_models(cv_risk)
 ```
 
 Effectively visualizing the results of your analysis is an important part in
-communicating your findings to others. We've created an object that contains the
-results from the previous session. Now we want to take that object, make a
-figure of it, and\> include it into our pipeline and Quarto report.
+communicating your findings to others. We've created a `model_results` object
+that contains the results from the previous session. Now we want to take that
+object, make a figure of it, and include it into our pipeline and Quarto report.
+This will be the last product we want to make for our final `report`.
 
 ## Learning objectives
 
@@ -33,44 +33,46 @@ figure of it, and\> include it into our pipeline and Quarto report.
 
 **Time: \~10 minutes.**
 
-Let's explain this output a bit, each column at a time. You don't have to read
-about the `metabolite` and `model` columns that we added in the previous
-sessions, since you added them yourselves. Both are columns to help you identify
-what results are for which metabolite and model. But the other columns you may
-not be familiar with:
+Now that you've created the `model_results` object, let's take some time to
+understand what the output actually means. You don't have to read about the
+`outcome`, `predictor`, and `model` columns that you added in the previous
+sessions, since you added them yourself. These columns help you identify which
+model the results are for. But the other columns you may not be familiar with:
 
 - `term`: This column contains all the predictor variables found within the
   model you used, including the intercept (which is the value of $y$ when $x$ is
   zero). So the number of `term` rows should be *at least* as many rows as there
   are predictor variables in the model. For example, if your model is
-  $class = value + age + gender$, there will be a row in `term` with `value`,
-  `age`, and `gender`. You notice that there is no row for `class`. That's
-  because `class` is the outcome variable, not a predictor variable. The values
-  in `estimate` are used with the values of the predictor variables to *predict*
-  what the value of `class` might be.
+  $outcome\_death = score2\_10y + age + gender$, there will be a row in `term`
+  with `(Intercept)`, `score2_10y`, `age`, and `gender`. You may notice that
+  there is no row for `outcome_death`. That's because `outcome_death` is the
+  outcome variable, not a predictor variable. The values in `estimate` are used
+  with the values of the predictor variables to *predict* what the value of
+  `outcome_death` might be.
 
 - `estimate`: This column is the "coefficient" linked to the term in the model.
   The final mathematical model here looks like:
 
   $$
-    \displaylines{class = intercept + (value\_estimate \times value\_number) + \\ (gender\_estimate \times gender\_number) + ...}
+    \displaylines{outcome\_death = intercept + (score2_10y\_estimate \times score2\_10y\_number) + \\ (gender\_estimate \times gender\_number) + ...}
   $$
 
-  In our example, we chose to get the odds ratios. In the mathematical model
-  above, the estimate is represented as the log odds ratio or beta
-  coefficient---the constant value you multiply the value of the `term` with.
-  Interpreting each of these values can be quite tricky and can take a
+  In our example, you chose to get the odds ratios with `exponentiate`. In the
+  mathematical model above, the estimate is represented as the log odds ratio or
+  beta coefficient---the constant value you multiply the value of the `term`
+  with. Interpreting each of these values can be quite tricky and can take a
   surprising amount of time to conceptually break down, so we won't do that
   here, since this isn't a statistics workshop. The only thing you need to
   understand here is that the `estimate` is the value that tells us the
-  *magnitude* of association between the `term` and `class`. This value, along
-  with the `std.error` are the most important values we can get from the model
-  and we will be using them when presenting the results.
+  *magnitude* of association between the `term` and the outcome $y$, e.g.
+  `outcome_death`. This value, along with the `std.error` are the most important
+  values you can get from the model and you will be using them when presenting
+  the results, just as you did with the table of model results.
 
 - `std.error`: This is the uncertainty in the `estimate` value. A higher value
   means there is less certainty in the value of the `estimate`. This number,
-  combined with the `estimate`, are what we usually actually want to know about:
-  "how big is the effect and how certain are we about it?"
+  combined with the `estimate`, are what you usually actually want to know
+  about: "how big is the effect and how certain are we about it?"
 
 - `statistic`: This value is used to determine the `p.value`. We don't need it,
   nor will we use it in this workshop.
@@ -86,7 +88,7 @@ not be familiar with:
   Meanwhile, the `estimate` is a lot easier to understand, interpret, and
   explain. And most of the time, this is the value that we actually care about
   because it represents the magnitude of impact that a predictor has on an
-  outcome. Because of this, we won't use or work with the `p.value` in the rest
+  outcome. Because of this, you won't use or work with the `p.value` in the rest
   of this workshop.
 
 {{< text_snippet sticky_up >}}
@@ -95,47 +97,46 @@ not be familiar with:
 
 Often results from models are presented in a table format. However, visualizing
 them is a lot more effective at showing potential insights and interesting
-patterns, as well as communicating the results to others. In this section, we
+patterns, as well as communicating the results to others. In this session, we
 will create a simple visualization of the model results we generated in the
 previous session. If we return to our pipeline diagram from before, we've
 completed the `model_results` target, and now need to create the
 `plot_model_results` target. This means we want to create the function
-`create_plot_model_results()` that will take the `model_results` data frame and
+`create_plot_model_results()` that will take the `model_results` tibble and
 create a plot from it.
 
 ```{mermaid}
 %%| label: fig-plot-model-pipeline
 %%| fig-cap: "The last remaining target... plotting the model results!"
-%%| echo: false
+%%| fig-alt: Diagram showing that making the table of model results with status
+%%|   done.
 
-graph TB
-    data_file["data_file<br>'data/lipidomics.csv'"]:::done -->|"read_csv()"| lipidomics:::done
-    lipidomics -->|"create_model_results()"| model_results:::done
+graph BT
+    data_file["data_file<br>'data/cv-risk.csv'"]:::done -->|"read_csv()"| cv_risk:::done
+    cv_risk -->|"fit_all_models()"| model_results:::done
     model_results -->|"create_plot_model_results()"| plot_model_results:::wip
-    model_results -->|"tar_read()"| report:::wip
-    plot_model_results -->|"tar_read()"| report:::wip
+    model_results -->|"tar_read()<br>as a table"| report:::done
+    plot_model_results -->|"tar_read()"| report
+
     classDef done stroke-width:3px
     classDef wip fill:#ffedd6
 ```
 
 There are many ways of visualizing the results from models. A common approach is
-to use a "dot-and-whisker" plot like you might see in a meta-analysis. Often the
-"whisker" part is the measure of uncertainty like the confidence interval, and
-the "dot" is the estimate. We didn't calculate the confidence interval because
-it often requires more extensive checks of the data and of model assumptions to
-do properly. In fact, while developing the material for this workshop and trying
-to include the confidence interval, the code didn't run because of issues with
-the data. Investigating the issue during the workshop would require doing checks
-that are well beyond the scope of this workshop. So instead, we will just use
-the standard error.
+to use a ["dot-and-whisker"](https://fsolt.org/dotwhisker/reference/dwplot.html)
+plot like you might see in a meta-analysis. Often the "whisker" part is the
+measure of uncertainty like the confidence interval, and the "dot" is the
+estimate. We didn't calculate the confidence interval because it often requires
+more extensive checks of the data and of model assumptions to do properly. So
+instead, we will just use the standard error as a proxy.
 
-Go into the `docs/learning.qmd` and create a new header and code chunk right
-above the `## Appendix` header we created previously. Since we ran the
+Go into the `docs/sandbox.qmd` file and create a new header at the bottom of the
+file, along with a code chunk with {{< var keybind.chunk >}}. Since we ran the
 `{targets}` pipeline with the `model_results` previously, we should have it
 available to us via `tar_read()`. So in the new code chunk, we will read in the
 model results using it:
 
-````markdown {filename="docs/learning.qmd"}
+````markdown {filename="docs/sandbox.qmd"}
 ### Figure of model estimates
 
 ```{{r}}
@@ -144,6 +145,7 @@ model_results <- tar_read(model_results)
 ````
 
 ```{r}
+#| label: admin-print-model-results
 #| include: false
 
 model_results
@@ -153,28 +155,29 @@ model_results
 ## :teacher: Teacher note
 
 Verbally explain each point below, though you don't need to show the website
-during this part. You can rely on reading it from your print-out, cell, or pad.
+during this part. You can rely on reading it from your print-out, cell, or
+touchpad.
 :::
 
 There's a lot of information here and there's many things we could potential
 visualize. Let's break it down.
 
 1. We need the `estimate` and the `std.error` columns in order to plot the dot
-   and whisker plot, since the `estimate` is the dot and the `std.error` is used
-   to create the whisker.
+   and whisker plot, since the `estimate` will be the dot and the `std.error`
+   will be used to create the whisker.
 
-2. We need to know which `metabolite` the results come from so we can properly
-   label our plot. Maybe we could put the `metabolite` on the y axis, so that
-   the dots are aligned vertically for each metabolite.
+2. We need to know which `outcome` and `predictor` the results are for so we can
+   properly label our plot. Maybe we could put the `outcome` on the y axis, so
+   that the dots are aligned vertically for each predictor of interest.
 
 3. We might also want the `model` column if we want to show results from both
-   models. In this case, we could have the models be shown on top of each other
-   for each metabolite or we could have separate plots for each model.
+   models. In this case, we could have the models be shown as coloured dots or
+   something similar.
 
 4. We probably don't need all the rows that are in the results data frame, which
    are listed in the `term` column. At least for our research questions, we
-   really only want the estimates for the metabolites and not for the variables
-   gender or age. In this case, we only need the rows where `term` is `value`.
+   really only want the estimates for the `predictor`. In this case, we only
+   need the rows where `term` has the `predictor` name in it.
 
 ::: {.callout-note collapse="true"}
 ## :teacher: Teacher note
@@ -184,13 +187,14 @@ or after a ggplot layer is added. You can continue to build off of the same code
 in the same code chunk rather than make new code chunks each time.
 :::
 
-So to start we will `filter()` and then `select()` the data we want:
+Like with the table, we will start with a `filter()` to keep the rows we want.
 
 ```{r}
-#| filename: "docs/learning.qmd"
+#| label: filter-results-for-plot
+#| filename: "docs/sandbox.qmd"
 
 model_results |>
-  filter(term == "value") |>
+  filter(str_detect(term, predictor)) |>
   select(metabolite, model, estimate, std.error)
 ```
 
@@ -209,10 +213,10 @@ values:
 - `xmax`: This is the upper end of the "whisker". Like `xmin` above, but adding
   `std.error` instead.
 
-Let's make this plot! In our case, because we had research questions that
-involve the two models, but that we aren't comparing them directly, we can use
-`facet_grid()` to show the two models separately. We'll facet so they are
-side-by-side rather than on top of each other, so we will use
+Let's make this plot! In our case, because we have research questions that
+included two models (unadjusted and adjusted) that are *not* being compared
+directly, we can use `facet_grid()` to show the two models separately. We'll
+facet to be side-by-side rather than on top of each other, so we will use
 `cols = vars(model)`. We can also add a vertical line at `x = 1`, since an odds
 ratio of 1 means "no effect" by using the `geom_vline()` function with the
 `xintercept` argument. We'll use a dashed line type to make it less visually
@@ -220,85 +224,64 @@ prominent.
 
 ```{r}
 #| label: plot-estimates-pointrange
-#| filename: "docs/learning.qmd"
+#| filename: "docs/report.qmd"
 
 model_results |>
-  filter(term == "value") |>
-  select(metabolite, model, estimate, std.error) |>
+  filter(str_detect(term, predictor)) |>
   ggplot(aes(
     x = estimate,
-    y = metabolite,
+    y = predictor,
+    colour = model,
     xmin = estimate - std.error,
     xmax = estimate + std.error
   )) +
-  geom_pointrange() +
+  geom_pointrange(position = position_dodge(width = 0.2)) +
   geom_vline(xintercept = 1, linetype = "dashed") +
-  facet_grid(cols = vars(model))
+  facet_grid(cols = vars(outcome))
 ```
 
-Woah, there is definitely something wrong here. There's something very wrong
-with the standard error values of some metabolites. Some of them are huge! So
-let's fix this standard error issue. In a real analyses, we would go back to the
-data and the models to figure out what is wrong. It is likely that there are
-some data quality issues or that the variability within the data itself is just
-too high for these variables. Either way, this is outside the scope of this
-workshop. So instead, we will just drop those values so we don't plot them. So,
-let's remove any `std.error` values that are above maybe 2, since that already
-is quite large of a standard error. We'll do that in the `filter()` step.
+That looks ok... but the colour grouping with `model` variable looks terrible.
+We can do something clever though. We know we only have two models: and
+unadjusted one and an adjusted one. And we know that we can get information on
+the "words" from the model with `word()`. We used `word()` previously for
+getting the predictor of interest at the start position of `3`. Anything more
+than that would be adjustment variables. So, we can use `case_when()` (or
+`if_else()`) to update the `model` variable to contain either a "unadjusted"
+string or an "adjusted" if there are more than `3` words. There's a helpful
+function from `{stringr}` called `str_count()` that can count the number of
+things based on a regular expression (which we covered in the [intermediate
+workshop](https://r-cubed-intermediate.rostools.org/sessions/regex)). There's
+the regular expression `\\w+` to count words. So if there are more than 3 words,
+we know that it is an adjusted model, otherwise, it is an unadjusted model.
+
+Let's insert `mutate()` after the `filter()` to modify the `model` variable.
 
 ```{r}
-#| label: plot-filter-std-error
-#| filename: "docs/learning.qmd"
+#| label: plot-wrangle-model-colour
+#| filename: "docs/sandbox.qmd"
 
 model_results |>
-  filter(term == "value", std.error <= 2) |>
-  select(metabolite, model, estimate, std.error) |>
+  filter(str_detect(term, predictor)) |>
+  mutate(
+    model = case_when(
+      str_count(model, "\\w+") > 5 ~ "Adjusted",
+      TRUE ~ "Unadjusted"
+    )
+  ) |>
   ggplot(aes(
     x = estimate,
-    y = metabolite,
+    y = predictor,
+    colour = model,
     xmin = estimate - std.error,
     xmax = estimate + std.error
   )) +
-  geom_pointrange() +
+  geom_pointrange(position = position_dodge(width = 0.2)) +
   geom_vline(xintercept = 1, linetype = "dashed") +
-  facet_grid(cols = vars(model))
+  facet_grid(cols = vars(outcome))
 ```
 
-We see it dropped some metabolites. But there's still an issue. Some of the
-metabolites have `estimate` values that are huge! Way too big to be realistic or
-a real result. The values of the estimates should realistically be somewhere
-between 0 (it's not possible to have an odds ratio be negative) and 2 (in
-biology and health research, odds ratios are rarely above 2), definitely
-unlikely to be more than 5. To put that into perspective, odds ratio above a 4
-is already considered quite large in biology and health research and that really
-only occurs when there is a strong causal relationship between the predictor and
-the outcome. In the case of the biology between a specific metabolite and type 1
-diabetes status, the odds ratio will be much closer to 1. So for this workshop,
-let's just filter out any `estimate` values above 5, to be generous with the
-cutoff.
-
-```{r}
-#| label: plot-filter-estimate
-#| filename: "docs/learning.qmd"
-
-model_results |>
-  filter(term == "value", std.error <= 2, estimate <= 5) |>
-  select(metabolite, model, estimate, std.error) |>
-  ggplot(aes(
-    x = estimate,
-    y = metabolite,
-    xmin = estimate - std.error,
-    xmax = estimate + std.error
-  )) +
-  geom_pointrange() +
-  geom_vline(xintercept = 1, linetype = "dashed") +
-  facet_grid(cols = vars(model))
-```
-
-There are so many things we could start investigating based on these results in
-order to fix them up. But for now, this will do. Let's style the code with
-{{< var keybind.styler >}} and then commit to the Git history with
-{{< var keybind.git >}} before pushing to GitHub.
+Much nicer!! Let's style the code with {{< var keybind.styler >}} and then
+commit to the Git history with {{< var keybind.git >}} before pushing to GitHub.
 
 ## :technologist: Exercise: Convert the plot code into a function
 
@@ -310,37 +293,38 @@ a guide to convert the code we just wrote into a function called
 `results`, which is the data frame of model results. The function should return
 the `{ggplot2}` figure.
 
-```r
+```r {filename="docs/sandbox.qmd"}
 create_plot_model_results <- function(results) {
   ___ |>
     # Plot code here:
     ___
 }
 
-# It should be used like this:
-create_plot_model_results(model_results)
+# Test it with:
+create_plot_model_results(targets::tar_read(model_results))
 ```
 
 1. Using the scaffold above, paste in the code you used to make the plot.
-   Replace `model_estimates` with `results`.
+   Replace `model_results` with `results`.
 
 2. Prefix the functions with the package name via `::` where needed.
 
 3. Add Roxygen documentation to the function using {{< var keybind.roxygen >}}.
 
-4. Test the function by calling it with `model_results` as the argument, as
-   shown above.
+4. Then copy and paste the function code over into `R/functions.R`.
 
-5. Once it works, cut the function code over into `R/functions.R`.
+5. `source()` the `R/functions.R` file with {{< var keybind.source >}} and then
+   run `create_plot_model_results(targets::tar_read(model_results))` in the
+   Console.
 
 6. Style the code inside `R/functions.R` with {{< var keybind.styler >}}.
 
+7. Commit to the Git history with {{< var keybind.git >}} and then push to
+   GitHub.
+
+::: {.callout-note collapse="true" appearance="minimal" title="**Click for the solution**. Only click if you are struggling or are out of time."}
 ```{r}
 #| label: solution-new-function-plot-model-results
-#| code-fold: true
-#| code-summary: >-
-#|   **Click for the solution**. Only click if you are struggling or are out of
-#|   time.
 #| filename: "R/functions.R"
 
 #' Plot the estimates and standard errors of the model results.
@@ -351,19 +335,44 @@ create_plot_model_results(model_results)
 #'
 create_plot_model_results <- function(results) {
   results |>
-    dplyr::filter(term == "value", std.error <= 2, estimate <= 5) |>
-    dplyr::select(metabolite, model, estimate, std.error) |>
+    dplyr::filter(stringr::str_detect(term, predictor)) |>
+    dplyr::mutate(
+      model = dplyr::case_when(
+        stringr::str_count(model, "\\w+") > 5 ~ "Adjusted",
+        TRUE ~ "Unadjusted"
+      )
+    ) |>
     ggplot2::ggplot(ggplot2::aes(
       x = estimate,
-      y = metabolite,
+      y = predictor,
+      colour = model,
       xmin = estimate - std.error,
       xmax = estimate + std.error
     )) +
-    ggplot2::geom_pointrange() +
+    ggplot2::geom_pointrange(position = ggplot2::position_dodge(width = 0.2)) +
     ggplot2::geom_vline(xintercept = 1, linetype = "dashed") +
-    ggplot2::facet_grid(cols = ggplot2::vars(model))
+    ggplot2::facet_grid(cols = ggplot2::vars(outcome))
 }
 ```
+
+And test it out by `source()`ing the `R/functions.R` file with
+{{< var keybind.source >}} and running this in the Console:
+
+```{r}
+#| label: solution-print-plot-model
+#| eval: false
+#| filename: Console
+
+create_plot_model_results(targets::tar_read(model_results))
+```
+
+```{r}
+#| label: admin-solution-print-plot-model
+#| include: false
+
+create_plot_model_results(model_results)
+```
+:::
 
 ## :technologist: Exercise: Add the final target to the pipeline and Quarto document
 
@@ -374,9 +383,9 @@ the final target to the pipeline that uses the function you just created in the
 exercise above. Go to the bottom of the `list()` of `tar_target()` and add
 another one, using this as the guide:
 
-```r
+```r {filename="_targets.R"}
 list(
-  ...,
+  # ...,
   tar_target(
     name = ___,
     command = ___
@@ -384,32 +393,31 @@ list(
 )
 ```
 
-1. Set the name of the target to `plot_model_results`.
+1. Set the `name` of the target to `plot_model_results`.
 
-2. Set the command to call the function `create_plot_model_results()` with the
+2. Set the `command` to call the function `create_plot_model_results()` with the
    argument `model_results`.
 
-3. Open up the `docs/learning.qmd` and create a new header (maybe called
-   `## Model plot`) and code chunk right above the `## Appendix` header we
-   created previously. Inside that code chunk, use `tar_read()` to read in the
-   `plot_model_results` target and display it.
+3. Open up the `docs/report.qmd` and create a new header (maybe called
+   `## Result: Model plot`) and code chunk in the bottom of the file. Inside
+   that code chunk, use `tar_read()` to read in the `plot_model_results` target
+   and display it.
 
 4. Visualise the changes to the pipeline with {{< var keybind.targets-vis >}}.
 
 5. Run the entire pipeline with {{< var keybind.targets-make >}}.
 
-6. Open the `docs/learning.html` in your browser to see how the plot looks like.
+6. Open the `docs/report.html` in your browser to see how the plot looks like.
    This file should be generated every time you run the pipeline.
 
-You're all done! The full reproducible pipeline is finished :tada:
+You're all done! The full reproducible pipeline is finished :tada: Final thing
+to do is to commit to the Git history with {{< var keybind.git >}} and then push
+to GitHub.
 
+::: {.callout-note collapse="true" appearance="minimal" title="**Click for the solution**. Only click if you are struggling or are out of time."}
 ```{r}
 #| label: solution-target-plot-estimates
 #| eval: false
-#| code-fold: true
-#| code-summary: >-
-#|   **Click for the solution**. Only click if you are struggling or are out of
-#|   time.
 #| filename: "_targets.R"
 
 list(
@@ -421,17 +429,16 @@ list(
 )
 ```
 
-```{r}
-#| label: solution-plot-quarto
-#| eval: false
-#| code-fold: true
-#| code-summary: >-
-#|   **Click for the solution**. Only click if you are struggling or are out of
-#|   time.
-#| filename: "docs/learning.qmd"
+And to call that plot in the `docs/report.qmd`, it should look like:
 
+````markdown {filename="docs/report.qmd"}
+## Results: Model plot
+
+```{{r}}
 tar_read(plot_model_results)
 ```
+````
+:::
 
 {{< text_snippet sticky_up >}}
 
@@ -439,22 +446,28 @@ tar_read(plot_model_results)
 
 **Time: \~6 minutes.**
 
-If you finished the above exercises early and are waiting for others to finish,
-you can work on this exercise. Using what you know about `{ggplot2}`, customise
-the look of the plot by changing the theme (e.g. `theme_minimal()`), changing
-the axis labels with `labs()`, or other modifications. Each time you make a
-change, run the `{targets}` pipeline to see how it looks.
+If you finished the above exercises early and there is still time, you can try
+this extra exercise. Using what you know about `{ggplot2}`, customise the look
+of the plot by either adding the list of potential changes below or to however
+you like to the `create_plot_model_results()` in the `R/functions.R`.
 
-After running the pipeline, you can quickly view it in the Console by running
-`tar_read(plot_model_results)`.
+- Use another built-in theme, e.g. `theme_minimal()`.
+- Add x- and y-axis `labs()`.
+- Change the colour scheme to, e.g. `scale_colour_viridis_d()`.
+
+As you work on updating the plot, regularly run the `{targets}` pipeline to see
+how it looks. After running the pipeline, you can quickly view it in the Console
+by running `tar_read(plot_model_results)`. At the end, style the `R/functions.R`
+with {{< var keybind.styler >}}, commit to the Git history with
+{{< var keybind.git >}}, and then push to GitHub.
 
 {{< text_snippet sticky_up >}}
 
 ## Summary
 
-- Take your time deciding what plot you want to use first, then determine which
-  variables and values you need to make that plot, before finally writing the
-  code that will generate the plot.
+- Take your time deciding what plot you want to use first, then determining
+  which variables and values you need to make that plot, before finally writing
+  the code that will generate the plot.
 
 - Use dot-whisker plots like `geom_pointrange()` to visualize the estimates and
   their standard error.
