@@ -187,8 +187,7 @@ Like with the table, we will start with a `filter()` to keep the rows we want.
 #| filename: "docs/sandbox.qmd"
 
 model_results |>
-  filter(str_detect(term, predictor)) |>
-  select(metabolite, model, estimate, std.error)
+  filter(str_detect(term, predictor))
 ```
 
 Great! Ok, now we can start plotting the results!
@@ -199,7 +198,7 @@ values:
 
 - `x`: This will be the "dot", representing the `estimate` column.
 - `y`: This is the categorical variable that the "dot" is associated with, in
-  this case, it is the `metabolite` column.
+  this case, it is the `predictor` column.
 - `xmin`: This is the lower end of the "whisker". Since the `std.error` is a
   value representing uncertainty of the estimate on either side of it (`+` or
   `-`), we will need to subtract `std.error` from the `estimate`.
