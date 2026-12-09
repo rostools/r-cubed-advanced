@@ -514,9 +514,7 @@ the visualization can also show functions that are used within your pipeline. Th
 examples of this later in the workshop.
 
 The visualization can also show "global objects". These are objects that your pipeline uses but are defined outside of it, like functions or
-variables. `{targets}` tracks these objects too. If you change a global object,
-any targets that depend on it become outdated and will be updated the next time
-you run your pipeline.
+variables. `{targets}` tracks these objects too.
 :::
 
 When you run the pipeline, `{targets}` skips any target that is up to date and
