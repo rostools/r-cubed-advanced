@@ -55,9 +55,18 @@ theme_set(
 )
 
 search <- tribble(
-  ~item           , ~description                                         , ~value , ~order ,
-  "Articles"      , "Found among all articles"                           ,   3467 ,      1 ,
-  "GitHub\nrepos" , "Those with a GitHub link and at least one notebook" ,   2660 ,      2
+  ~item,
+  ~description,
+  ~value,
+  ~order,
+  "Articles",
+  "Found among all articles",
+  3467,
+  1,
+  "GitHub\nrepos",
+  "Those with a GitHub link and at least one notebook",
+  2660,
+  2
 ) |>
   mutate(
     item = fct_rev(fct_reorder(item, order))
@@ -74,12 +83,30 @@ ggplot(search, aes(y = item, x = value, label = value)) +
 #| fig-height: 6
 
 repro_results <- tribble(
-  ~item                                , ~description                                                                                   , ~value , ~order ,
-  "Total notebooks"                    , "Total notebook files found in all the repositories"                                           ,  27271 ,      1 ,
-  "Notebook repo\nwas valid"           , "File names were correct, dependency information was available, no local modules were needed." ,  15817 ,      2 ,
-  "Could install\ndependencies"        , "Could install dependencies without errors."                                                   ,  10388 ,      3 ,
-  "Finished executing\nwithout errors" , "Could run without any errors."                                                                ,   1203 ,      4 ,
-  "Same results\nas paper"             , "When the results of the paper matched what the execution results output."                     ,    879 ,      5
+  ~item,
+  ~description,
+  ~value,
+  ~order,
+  "Total notebooks",
+  "Total notebook files found in all the repositories",
+  27271,
+  1,
+  "Notebook repo\nwas valid",
+  "File names were correct, dependency information was available, no local modules were needed.",
+  15817,
+  2,
+  "Could install\ndependencies",
+  "Could install dependencies without errors.",
+  10388,
+  3,
+  "Finished executing\nwithout errors",
+  "Could run without any errors.",
+  1203,
+  4,
+  "Same results\nas paper",
+  "When the results of the paper matched what the execution results output.",
+  879,
+  5
 ) |>
   mutate(
     percent = str_c(value, "\n(", round(value / max(value) * 100), "%)"),
