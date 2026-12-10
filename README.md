@@ -86,8 +86,8 @@ requests :tada:
 [@AndersAskeland](https://github.com/AndersAskeland),
 [@DanMazJen](https://github.com/DanMazJen),
 [@Isabellvse](https://github.com/Isabellvse),
-[@lwjohnst86](https://github.com/lwjohnst86),
 [@Mortendall](https://github.com/Mortendall),
+[@lwjohnst86](https://github.com/lwjohnst86),
 [@nestanyol](https://github.com/nestanyol),
 [@signekb](https://github.com/signekb)
 
