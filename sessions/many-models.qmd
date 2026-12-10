@@ -617,6 +617,8 @@ on its own (unless you completed the extra exercise to tidy it up), this table
 of the model results could be improved more. So open up `docs/report.qmd` and
 wrangle the table code to make the table a bit nicer.
 
+- To make it easier to do some wrangling for the table, include
+  `library(tidyverse)` in the `setup` code chunk at the top of the file.
 - Keep only rows where `predictor` is found in `term` with `filter()` and
   `str_detect()`.
 - Drop the `term`, `statistic`, and `p.value` columns from the table using `-`
@@ -663,7 +665,7 @@ model_results |>
 **Time: \~5-15 minutes.**
 
 If you've completed the previous exercise early, you can make the table prettier
-by doing one or more of these tasks.
+by doing one or more of these tasks in the `docs/report.qmd` file.
 
 1. Round all number columns to 2 digits using `mutate()` with `across()` and
    `where()` for `is.numeric` columns. You'll need to use `\(x)` as an anonymous
