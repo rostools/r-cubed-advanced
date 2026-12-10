@@ -47,7 +47,7 @@ model the results are for. But the other columns you may not be familiar with:
   The final mathematical model here looks like:
 
   $$
-    \displaylines{outcome\_death = intercept + \\ (score2_10y\_estimate \times score2\_10y\_number) + \\ (gender\_estimate \times gender\_number) + ...}
+    \displaylines{outcome\_death = intercept + \\ (score2\_10y\_estimate \times score2\_10y\_number) + \\ (gender\_estimate \times gender\_number) + ...}
   $$
 
   In our example, you chose to get the odds ratios with `exponentiate`. In the
