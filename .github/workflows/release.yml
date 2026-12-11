@@ -53,6 +53,7 @@ jobs:
         uses: cocogitto/cocogitto-action@52d0023b4396897f1815648e553db2ab8d782f3a # v4.2.0
         with:
           command: check
+          args: --from-latest-tag
 
       # Install uv to use git-cliff and rumdl
       - name: Set up uv
