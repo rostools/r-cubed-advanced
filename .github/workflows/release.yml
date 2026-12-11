@@ -8,7 +8,7 @@ permissions: read-all
 
 jobs:
   release:
-    if: "!startsWith(github.event.head_commit.message, 'build: 🔖 update version')"
+    if: "!startsWith(github.event.head_commit.message, 'build: update project version')"
     runs-on: ubuntu-latest
     # To generate releases, this job needs write access to the repository contents.
     permissions:
@@ -84,6 +84,7 @@ jobs:
           version=$(cog get-version)
           # Remove logging from git-cliff.
           RUST_LOG='none' uvx git-cliff --latest --output RELEASE_NOTES.md --strip all
+          uvx --from panache-cli panache format RELEASE_NOTES.md --quiet
           gh release create "${version}" \
             --title "Release ${version}" \
             --notes-file RELEASE_NOTES.md

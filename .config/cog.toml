@@ -4,9 +4,9 @@ disable_bump_commit = true
 branch_whitelist = ["main"]
 pre_bump_hooks = [
   # Quiet the log output of git-cliff, it is noisy.
-  "RUST_LOG='none' uvx git-cliff --tag ",
+  "RUST_LOG='none' uvx git-cliff --tag {{version}}",
   "uvx --from panache-cli panache format CHANGELOG.md --quiet",
-  "git commit CHANGELOG.md -m 'build: 🔖 update version to  [skip ci]'",
+  "git commit CHANGELOG.md -m 'build: update project version to {{version}}'",
 ]
 post_bump_hooks = ["git push", "git push --tags"]
 
