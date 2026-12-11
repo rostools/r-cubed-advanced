@@ -63,8 +63,8 @@ squashed into one commit.
   for the website, such as the theme, navigation, and other options.
 - `_metadata.yml`: Quarto metadata file for the website, including information
   about the project, such as the titles and GitHub names.
-- `.pre-commit-config.yaml`: [Pre-commit](https://pre-commit.com/) configuration
-  file for managing and running checks before each commit.
+- `prek.toml`: [Prek pre-commit hooks](https://prek.j178.dev) configuration file
+  for managing and running checks before each commit.
 - `.config/`: Contains configuration files for various tools used in the
   project, such as:
   - `typos.toml`: [typos](https://github.com/crate-ci/typos) spell checker
