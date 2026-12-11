@@ -68,15 +68,16 @@ body = """
 
 {% for group, commits in commits | group_by(attribute="group") %}
     ### {{ group | striptags | trim | upper_first }}
+
     {% for commit in commits
     | filter(attribute="scope")
-    | sort(attribute="scope") %}
+    | sort(attribute="scope") -%}
         {{ self::print_commit(commit=commit) }}
     {% endfor %}
-    {% for commit in commits %}
-        {% if not commit.scope %}
+    {% for commit in commits -%}
+        {% if not commit.scope -%}
             {{ self::print_commit(commit=commit) }}
-        {% endif %}
+        {%- endif %}
     {% endfor %}
 {% endfor %}
 
@@ -84,16 +85,16 @@ body = """
 {% if github.contributors | filter(attribute="is_first_time", value=true) | length != 0 %}
   ### ❤️ New contributors
 {% endif %}
-{% for contributor in github.contributors | filter(attribute="is_first_time", value=true) %}
-  {% if contributor.username is containing("[bot]") %}
+{% for contributor in github.contributors | filter(attribute="is_first_time", value=true) -%}
+  {% if contributor.username is containing("[bot]") -%}
   - `@{{ contributor.username }}` started making automated contributions\
-  {% else %}
+  {%- else -%}
   - [`@{{ contributor.username }}`](https://github.com/{{ contributor.username }}) made their first contribution
     {% if contributor.pr_number %} in \
       [#{{ contributor.pr_number }}]({{ self::remote_url() }}/pull/{{ contributor.pr_number }})\
-    {% endif %}
-  {% endif %}\
-{% endfor %}
+    {%- endif %}
+  {%- endif %}\
+{%- endfor %}
 {% endif %}
 
 """

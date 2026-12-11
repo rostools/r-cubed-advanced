@@ -85,7 +85,8 @@ jobs:
           version=$(cog get-version)
           # Remove logging from git-cliff.
           RUST_LOG='none' uvx git-cliff --latest --output RELEASE_NOTES.md --strip all
-          uvx --from panache-cli panache format RELEASE_NOTES.md --quiet
+          # Longer line-width to prevent wrapping
+          uvx --from panache-cli panache format RELEASE_NOTES.md --quiet --option line-width=1000
           gh release create "${version}" \
             --title "Release ${version}" \
             --notes-file RELEASE_NOTES.md
